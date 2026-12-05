@@ -11,6 +11,9 @@ import type {
   MisCursosGrupo,
   CursoSeccion,
   CursoSeccionPayload,
+  CursoMaterial,
+  CursoMaterialNuevoPayload,
+  CursoMaterialPayload,
 } from "@/features/cursos/types/Curso";
 import { apiClient } from "@/services/ApiClient";
 
@@ -26,7 +29,7 @@ function getError(error: unknown, fallback: string): string {
   }
 
   if (!error.response) return "No se pudo conectar con el servidor. Intenta de nuevo más tarde.";
-  if (error.response.status === 403) return "No tienes permiso para consultar este curso.";
+  if (error.response.status === 403) return "No tienes permiso para realizar esta acción en el curso.";
 
   const validation = Object.values(error.response.data?.errors ?? {})
     .flat()
@@ -192,6 +195,37 @@ function parseSeccion(value: unknown): CursoSeccion {
     titulo: value.titulo,
     descripcion: typeof value.descripcion === "string" ? value.descripcion : null,
     orden: positive(value.orden, "orden de sección"),
+    materiales: Array.isArray(value.materiales) ? value.materiales.map(parseMaterial) : [],
+  };
+}
+
+function parseMaterial(value: unknown): CursoMaterial {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    value.id.length === 0 ||
+    typeof value.seccion_id !== "string" ||
+    typeof value.titulo !== "string" ||
+    (value.tipo !== "texto" && value.tipo !== "enlace" && value.tipo !== "archivo") ||
+    (value.estado !== "borrador" && value.estado !== "publicado") ||
+    (typeof value.contenido !== "string" && value.contenido !== null) ||
+    (typeof value.url !== "string" && value.url !== null) ||
+    (typeof value.nombre_original !== "string" && value.nombre_original !== null)
+  ) {
+    throw new Error("La API devolvió un material con formato no válido.");
+  }
+
+  return {
+    id: value.id,
+    curso_id: positive(value.curso_id, "ID de curso"),
+    seccion_id: value.seccion_id,
+    tipo: value.tipo,
+    titulo: value.titulo,
+    contenido: value.contenido,
+    url: value.url,
+    estado: value.estado,
+    orden: positive(value.orden, "orden de material"),
+    nombre_original: value.nombre_original,
   };
 }
 
@@ -200,6 +234,13 @@ function parseSeccionResponse(value: unknown): CursoSeccion {
     throw new Error("La API devolvió una sección con formato no válido.");
   }
   return parseSeccion(value.seccion);
+}
+
+function parseMaterialResponse(value: unknown): CursoMaterial {
+  if (!isRecord(value) || !("material" in value)) {
+    throw new Error("La API devolvió un material con formato no válido.");
+  }
+  return parseMaterial(value.material);
 }
 
 export async function listCursoSecciones(id: number): Promise<CursoSeccion[]> {
@@ -295,5 +336,63 @@ export async function deleteCursoSeccion(seccionId: string, confirmar = false): 
       throw new CursoSeccionConMaterialesError(error.response.data.materiales);
     }
     throw new Error(getError(error, "No se pudo eliminar la sección"));
+  }
+}
+
+export async function createCursoMaterial(
+  seccionId: string,
+  payload: CursoMaterialNuevoPayload,
+): Promise<CursoMaterial> {
+  try {
+    const response = await apiClient.post<unknown>(
+      `/secciones/${encodeURIComponent(seccionId)}/materiales`,
+      payload,
+      { headers: getHeaders() },
+    );
+    return parseMaterialResponse(response.data);
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo crear el material"));
+  }
+}
+
+export async function updateCursoMaterial(
+  materialId: string,
+  payload: CursoMaterialPayload,
+): Promise<CursoMaterial> {
+  try {
+    const response = await apiClient.put<unknown>(
+      `/materiales/${encodeURIComponent(materialId)}`,
+      payload,
+      { headers: getHeaders() },
+    );
+    return parseMaterialResponse(response.data);
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo actualizar el material"));
+  }
+}
+
+export async function moveCursoMaterial(
+  materialId: string,
+  seccionId: string,
+  orden: number,
+): Promise<void> {
+  try {
+    await apiClient.patch(
+      `/materiales/${encodeURIComponent(materialId)}/mover`,
+      { seccion_id: seccionId, orden },
+      { headers: getHeaders() },
+    );
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo mover el material"));
+  }
+}
+
+export async function deleteCursoMaterial(materialId: string): Promise<void> {
+  try {
+    await apiClient.delete(`/materiales/${encodeURIComponent(materialId)}`, {
+      headers: getHeaders(),
+    });
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo eliminar el material"));
   }
 }

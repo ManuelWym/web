@@ -61,9 +61,36 @@ export interface CursoSeccion {
   titulo: string;
   descripcion: string | null;
   orden: number;
+  materiales: CursoMaterial[];
+}
+
+export type CursoMaterialTipo = "texto" | "enlace" | "archivo";
+export type CursoMaterialEstado = "borrador" | "publicado";
+
+export interface CursoMaterial {
+  id: string;
+  curso_id: number;
+  seccion_id: string;
+  tipo: CursoMaterialTipo;
+  titulo: string;
+  contenido: string | null;
+  url: string | null;
+  estado: CursoMaterialEstado;
+  orden: number;
+  nombre_original: string | null;
 }
 
 export interface CursoSeccionPayload {
   titulo: string;
   descripcion?: string | null;
+}
+
+export interface CursoMaterialPayload {
+  titulo: string;
+  contenido?: string | null;
+  url?: string | null;
+}
+
+export interface CursoMaterialNuevoPayload extends CursoMaterialPayload {
+  tipo: Exclude<CursoMaterialTipo, "archivo">;
 }

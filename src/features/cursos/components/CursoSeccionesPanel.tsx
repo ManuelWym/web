@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type DragEvent, type SubmitEvent } from "r
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleAlert, GripVertical, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CursoMaterialesPanel } from "@/features/cursos/components/CursoMaterialesPanel";
 import {
   CursoSeccionConMaterialesError,
   createCursoSeccion,
@@ -260,6 +261,9 @@ export function CursoSeccionesPanel({ cursoId }: Props) {
                 >
                   <Trash2 aria-hidden="true" />
                 </Button>
+              </div>
+              <div className="course-section-materials">
+                <CursoMaterialesPanel cursoId={cursoId} seccion={seccion} secciones={secciones} />
               </div>
             </li>
           ))}
