@@ -9,6 +9,8 @@ import type {
   CursoGrupo,
   CursoSemestre,
   MisCursosGrupo,
+  CursoSeccion,
+  CursoSeccionPayload,
 } from "@/features/cursos/types/Curso";
 import { apiClient } from "@/services/ApiClient";
 
@@ -170,5 +172,128 @@ export async function listCursoAlumnos(
     };
   } catch (error) {
     throw new Error(getError(error, "No se pudieron cargar los alumnos del curso"));
+  }
+}
+
+function parseSeccion(value: unknown): CursoSeccion {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    value.id.length === 0 ||
+    typeof value.titulo !== "string" ||
+    (typeof value.descripcion !== "string" && value.descripcion !== null && value.descripcion !== undefined)
+  ) {
+    throw new Error("La API devolvió una sección con formato no válido.");
+  }
+
+  return {
+    id: value.id,
+    curso_id: positive(value.curso_id, "ID de curso"),
+    titulo: value.titulo,
+    descripcion: typeof value.descripcion === "string" ? value.descripcion : null,
+    orden: positive(value.orden, "orden de sección"),
+  };
+}
+
+function parseSeccionResponse(value: unknown): CursoSeccion {
+  if (!isRecord(value) || !("seccion" in value)) {
+    throw new Error("La API devolvió una sección con formato no válido.");
+  }
+  return parseSeccion(value.seccion);
+}
+
+export async function listCursoSecciones(id: number): Promise<CursoSeccion[]> {
+  try {
+    const response = await apiClient.get<unknown>(`/cursos/${encodeURIComponent(id)}/contenido`, {
+      headers: getHeaders(),
+    });
+    const data = unwrapData(response.data);
+    const secciones = Array.isArray(data) ? data : isRecord(data) && Array.isArray(data.data) ? data.data : null;
+    if (!secciones) throw new Error("La API devolvió una lista de secciones no válida.");
+    return secciones.map(parseSeccion).sort((a, b) => a.orden - b.orden);
+  } catch (error) {
+    throw new Error(getError(error, "No se pudieron cargar las secciones"));
+  }
+}
+
+export async function createCursoSeccion(
+  id: number,
+  payload: CursoSeccionPayload,
+): Promise<CursoSeccion> {
+  try {
+    const response = await apiClient.post<unknown>(
+      `/cursos/${encodeURIComponent(id)}/secciones`,
+      payload,
+      { headers: getHeaders() },
+    );
+    return parseSeccionResponse(response.data);
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo crear la sección"));
+  }
+}
+
+export async function updateCursoSeccion(
+  seccionId: string,
+  payload: CursoSeccionPayload,
+): Promise<CursoSeccion> {
+  try {
+    const response = await apiClient.put<unknown>(
+      `/secciones/${encodeURIComponent(seccionId)}`,
+      payload,
+      { headers: getHeaders() },
+    );
+    return parseSeccionResponse(response.data);
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo actualizar la sección"));
+  }
+}
+
+export async function reorderCursoSecciones(
+  cursoId: number,
+  secciones: string[],
+): Promise<void> {
+  try {
+    await apiClient.patch(
+      `/cursos/${encodeURIComponent(cursoId)}/secciones/orden`,
+      { secciones },
+      { headers: getHeaders() },
+    );
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo guardar el nuevo orden"));
+  }
+}
+
+export class CursoSeccionConMaterialesError extends Error {
+  readonly cantidad: number;
+
+  constructor(cantidad: number) {
+    super("La sección contiene materiales.");
+    this.name = "CursoSeccionConMaterialesError";
+    this.cantidad = cantidad;
+  }
+}
+
+export async function deleteCursoSeccion(seccionId: string, confirmar = false): Promise<void> {
+  try {
+    await apiClient.delete(
+      `/secciones/${encodeURIComponent(seccionId)}`,
+      {
+        headers: getHeaders(),
+        params: confirmar ? { confirmar: 1 } : undefined,
+      },
+    );
+  } catch (error) {
+    if (
+      !confirmar &&
+      axios.isAxiosError(error) &&
+      error.response?.status === 409 &&
+      isRecord(error.response.data) &&
+      typeof error.response.data.materiales === "number" &&
+      Number.isSafeInteger(error.response.data.materiales) &&
+      error.response.data.materiales > 0
+    ) {
+      throw new CursoSeccionConMaterialesError(error.response.data.materiales);
+    }
+    throw new Error(getError(error, "No se pudo eliminar la sección"));
   }
 }

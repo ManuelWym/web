@@ -54,3 +54,16 @@ export interface CursoAlumnosPage {
     total: number;
   };
 }
+
+export interface CursoSeccion {
+  id: string;
+  curso_id: number;
+  titulo: string;
+  descripcion: string | null;
+  orden: number;
+}
+
+export interface CursoSeccionPayload {
+  titulo: string;
+  descripcion?: string | null;
+}

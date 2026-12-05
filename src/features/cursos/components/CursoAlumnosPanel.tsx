@@ -36,7 +36,7 @@ export function CursoAlumnosPanel({ cursoId }: CursoAlumnosPanelProps) {
       <div className="course-students-heading">
         <div>
           <span className="course-eyebrow">PARTICIPANTES</span>
-          <h2 id="course-students-title"><Users aria-hidden="true" /> Alumnos del curso</h2>
+          <h2 id="course-students-title"><Users aria-hidden="true" /> Participantes del curso</h2>
           <p>Solo se muestran los alumnos activos del grupo.</p>
         </div>
         <span className="course-count" aria-label={`${meta?.total ?? 0} alumnos`}>
