@@ -396,3 +396,66 @@ export async function deleteCursoMaterial(materialId: string): Promise<void> {
     throw new Error(getError(error, "No se pudo eliminar el material"));
   }
 }
+
+export async function uploadCursoArchivo(
+  seccionId: string,
+  titulo: string,
+  archivo: File,
+): Promise<CursoMaterial> {
+  try {
+    const formData = new FormData();
+    formData.append("titulo", titulo);
+    formData.append("archivo", archivo);
+    const response = await apiClient.post<unknown>(
+      `/secciones/${encodeURIComponent(seccionId)}/materiales/archivo`,
+      formData,
+      {
+        headers: {
+          ...getHeaders(),
+          "Content-Type": "multipart/form-data",
+        },
+      },
+    );
+    return parseMaterialResponse(response.data);
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo subir el archivo"));
+  }
+}
+
+export async function replaceCursoArchivo(
+  materialId: string,
+  archivo: File,
+): Promise<CursoMaterial> {
+  try {
+    const formData = new FormData();
+    formData.append("archivo", archivo);
+    const response = await apiClient.post<unknown>(
+      `/materiales/${encodeURIComponent(materialId)}/archivo`,
+      formData,
+      {
+        headers: {
+          ...getHeaders(),
+          "Content-Type": "multipart/form-data",
+        },
+      },
+    );
+    return parseMaterialResponse(response.data);
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo reemplazar el archivo"));
+  }
+}
+
+export async function downloadCursoArchivo(materialId: string): Promise<Blob> {
+  try {
+    const response = await apiClient.get<Blob>(
+      `/materiales/${encodeURIComponent(materialId)}/descargar`,
+      {
+        headers: getHeaders(),
+        responseType: "blob",
+      },
+    );
+    return response.data;
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo descargar el archivo"));
+  }
+}

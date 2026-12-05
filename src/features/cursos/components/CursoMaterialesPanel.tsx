@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowDownUp, ChevronDown, CircleAlert, ExternalLink, FileText, Link as LinkIcon, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import { ArrowDownUp, ChevronDown, CircleAlert, Download, ExternalLink, FileText, Link as LinkIcon, Pencil, Plus, RefreshCw, Save, Trash2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   createCursoMaterial,
+  downloadCursoArchivo,
   deleteCursoMaterial,
   moveCursoMaterial,
+  replaceCursoArchivo,
+  uploadCursoArchivo,
   updateCursoMaterial,
 } from "@/features/cursos/services/CursoService";
 import type {
@@ -33,6 +36,35 @@ interface MoveDialogProps {
   secciones: CursoSeccion[];
   onClose: () => void;
   onMoved: () => void;
+}
+
+interface FileDialogProps {
+  seccionId: string;
+  material: CursoMaterial | null;
+  onClose: () => void;
+  onSaved: (material: CursoMaterial, created: boolean, message: string) => void;
+}
+
+const CURSO_ARCHIVO_MAX_BYTES = 20 * 1024 * 1024;
+const CURSO_ARCHIVO_EXTENSIONS = [
+  "pdf", "doc", "docx", "odt", "rtf", "txt",
+  "xls", "xlsx", "ods", "csv",
+  "ppt", "pptx", "odp",
+  "jpg", "jpeg", "png", "gif", "webp",
+  "mp3", "mp4", "zip", "7z",
+];
+const CURSO_ARCHIVO_ACCEPT = CURSO_ARCHIVO_EXTENSIONS.map((extension) => `.${extension}`).join(",");
+
+function validateCourseFile(file: File): string | null {
+  if (file.size > CURSO_ARCHIVO_MAX_BYTES) {
+    return "El archivo no puede pesar más de 20 MB, límite actual del servidor.";
+  }
+  const extensionIndex = file.name.lastIndexOf(".");
+  const extension = extensionIndex > 0 ? file.name.slice(extensionIndex + 1).toLowerCase() : "";
+  if (!CURSO_ARCHIVO_EXTENSIONS.includes(extension)) {
+    return `Tipo de archivo no permitido. Se aceptan: ${CURSO_ARCHIVO_EXTENSIONS.join(", ")}.`;
+  }
+  return null;
 }
 
 function getEditorText(html: string): string {
@@ -190,6 +222,119 @@ function MaterialDialog({ seccionId, material, onClose, onSaved }: MaterialDialo
   );
 }
 
+function FileDialog({ seccionId, material, onClose, onSaved }: FileDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [titulo, setTitulo] = useState(material?.titulo ?? "");
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+
+  const submit = async (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const title = titulo.trim();
+    if (!material && !title) {
+      setError("El título es obligatorio.");
+      return;
+    }
+    if (!archivo) {
+      setError("Selecciona un archivo.");
+      return;
+    }
+    const fileError = validateCourseFile(archivo);
+    if (fileError) {
+      setError(fileError);
+      return;
+    }
+
+    setSaving(true);
+    setError("");
+    try {
+      const saved = material
+        ? await replaceCursoArchivo(material.id, archivo)
+        : await uploadCursoArchivo(seccionId, title, archivo);
+      onSaved(
+        saved,
+        material === null,
+        material ? "Archivo reemplazado." : "Archivo subido como borrador.",
+      );
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "No se pudo procesar el archivo.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="course-sections-dialog"
+      onClose={onClose}
+      aria-labelledby="course-file-dialog-title"
+    >
+      <header className="course-sections-dialog-header">
+        <div>
+          <h2 id="course-file-dialog-title">{material ? "Reemplazar archivo" : "Subir archivo"}</h2>
+          <p>
+            {material
+              ? "El archivo anterior se eliminará del almacenamiento."
+              : "El material se guardará como borrador."}
+          </p>
+        </div>
+        <Button type="button" variant="ghost" size="icon" aria-label="Cerrar formulario" onClick={() => dialogRef.current?.close()}>
+          <X aria-hidden="true" />
+        </Button>
+      </header>
+      <form className="course-sections-form" onSubmit={submit}>
+        {!material && (
+          <label>
+            Título <span aria-hidden="true">*</span>
+            <input
+              required
+              maxLength={150}
+              value={titulo}
+              onChange={(event) => { setTitulo(event.target.value); setError(""); }}
+              placeholder="Ej. Presentación de la unidad"
+            />
+          </label>
+        )}
+        <label>
+          Archivo <span aria-hidden="true">*</span>
+          <input
+            type="file"
+            required
+            accept={CURSO_ARCHIVO_ACCEPT}
+            onChange={(event) => {
+              const selected = event.target.files?.[0] ?? null;
+              setArchivo(selected);
+              setError(selected ? validateCourseFile(selected) ?? "" : "");
+            }}
+          />
+          <small>
+            Máximo 20 MB. El servidor también revisa el contenido real del archivo; cambiar la extensión no elude la validación.
+          </small>
+          {archivo && <small>{archivo.name} · {(archivo.size / (1024 * 1024)).toFixed(2)} MB</small>}
+        </label>
+        {error && (
+          <p className="course-sections-error" role="alert">
+            <CircleAlert size={14} aria-hidden="true" /> {error}
+          </p>
+        )}
+        <div className="course-sections-form-actions">
+          <Button type="button" variant="outline" onClick={() => dialogRef.current?.close()}>Cancelar</Button>
+          <Button type="submit" disabled={saving}>
+            <Upload aria-hidden="true" /> {saving ? "Subiendo..." : material ? "Reemplazar archivo" : "Subir archivo"}
+          </Button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
 function MoveDialog({ material, secciones, onClose, onMoved }: MoveDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [seccionId, setSeccionId] = useState(material.seccion_id);
@@ -281,10 +426,13 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
   const queryClient = useQueryClient();
   const [formOpen, setFormOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState<CursoMaterial | null>(null);
+  const [fileDialogOpen, setFileDialogOpen] = useState(false);
+  const [replacingFile, setReplacingFile] = useState<CursoMaterial | null>(null);
   const [movingMaterial, setMovingMaterial] = useState<CursoMaterial | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CursoMaterial | null>(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const materiales = [...seccion.materiales].sort((a, b) => a.orden - b.orden);
@@ -293,11 +441,13 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
     void queryClient.invalidateQueries({ queryKey: ["curso", cursoId, "secciones"] });
   };
 
-  const saved = (_material: CursoMaterial, created: boolean) => {
+  const saved = (_material: CursoMaterial, created: boolean, message?: string) => {
     setFormOpen(false);
     setEditingMaterial(null);
+    setFileDialogOpen(false);
+    setReplacingFile(null);
     setError("");
-    setNotice(created ? "Material creado como borrador." : "Material actualizado.");
+    setNotice(message ?? (created ? "Material creado como borrador." : "Material actualizado."));
     refresh();
   };
 
@@ -324,6 +474,26 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
     }
   };
 
+  const downloadFile = async (material: CursoMaterial) => {
+    setDownloadingId(material.id);
+    setError("");
+    try {
+      const file = await downloadCursoArchivo(material.id);
+      const objectUrl = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = material.nombre_original ?? material.titulo;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch (downloadError) {
+      setError(downloadError instanceof Error ? downloadError.message : "No se pudo descargar el archivo.");
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
   return (
     <div className="course-materials">
       <div className="course-materials-heading">
@@ -341,13 +511,22 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
             <span className="course-material-count">{materiales.length}</span>
           </button>
         </h3>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => { setEditingMaterial(null); setFormOpen(true); }}
-        >
-          <Plus aria-hidden="true" /> Agregar material
-        </Button>
+        <div className="course-material-create-actions">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => { setEditingMaterial(null); setFormOpen(true); }}
+          >
+            <Plus aria-hidden="true" /> Agregar material
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => { setReplacingFile(null); setFileDialogOpen(true); }}
+          >
+            <Upload aria-hidden="true" /> Subir archivo
+          </Button>
+        </div>
       </div>
 
       {notice && <p className="course-sections-notice" role="status">{notice}</p>}
@@ -380,7 +559,9 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
                     </a>
                   )}
                   {material.tipo === "archivo" && (
-                    <small>Archivo: {material.nombre_original ?? "nombre no disponible"}</small>
+                    <small className="course-material-original-name">
+                      Archivo: {material.nombre_original ?? "nombre no disponible"}
+                    </small>
                   )}
                 </div>
                 <div className="course-material-actions">
@@ -394,6 +575,29 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
                     >
                       <Pencil aria-hidden="true" />
                     </Button>
+                  )}
+                  {material.tipo === "archivo" && (
+                    <>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Descargar ${material.nombre_original ?? material.titulo}`}
+                        disabled={downloadingId === material.id}
+                        onClick={() => void downloadFile(material)}
+                      >
+                        <Download aria-hidden="true" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Reemplazar archivo ${material.nombre_original ?? material.titulo}`}
+                        onClick={() => { setReplacingFile(material); setFileDialogOpen(true); }}
+                      >
+                        <RefreshCw aria-hidden="true" />
+                      </Button>
+                    </>
                   )}
                   <Button
                     type="button"
@@ -425,6 +629,14 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
           seccionId={seccion.id}
           material={editingMaterial}
           onClose={() => { setFormOpen(false); setEditingMaterial(null); }}
+          onSaved={saved}
+        />
+      )}
+      {fileDialogOpen && (
+        <FileDialog
+          seccionId={seccion.id}
+          material={replacingFile}
+          onClose={() => { setFileDialogOpen(false); setReplacingFile(null); }}
           onSaved={saved}
         />
       )}
