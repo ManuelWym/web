@@ -24,6 +24,8 @@ interface Props {
   cursoId: number;
   seccion: CursoSeccion;
   secciones: CursoSeccion[];
+  manage?: boolean;
+  soloPublicados?: boolean;
 }
 
 interface MaterialDialogProps {
@@ -424,7 +426,13 @@ function MoveDialog({ material, secciones, onClose, onMoved }: MoveDialogProps) 
   );
 }
 
-export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
+export function CursoMaterialesPanel({
+  cursoId,
+  seccion,
+  secciones,
+  manage = true,
+  soloPublicados = false,
+}: Props) {
   const queryClient = useQueryClient();
   const [formOpen, setFormOpen] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState<CursoMaterial | null>(null);
@@ -439,7 +447,9 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const materiales = [...seccion.materiales].sort((a, b) => a.orden - b.orden);
+  const materiales = [...seccion.materiales]
+    .filter((material) => !soloPublicados || material.estado === "publicado")
+    .sort((a, b) => a.orden - b.orden);
   const hayPublicados = materiales.some((material) => material.estado === "publicado");
   const hayBorradores = materiales.some((material) => material.estado === "borrador");
 
@@ -547,42 +557,44 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
             <span className="course-material-count">{materiales.length}</span>
           </button>
         </h3>
-        <div className="course-material-create-actions">
-          {hayBorradores && (
+        {manage && (
+          <div className="course-material-create-actions">
+            {hayBorradores && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={seccionEstadoBusy !== null || materiales.length === 0}
+                onClick={() => void setSeccionEstado("publicado")}
+              >
+                <Eye aria-hidden="true" /> {seccionEstadoBusy === "publicado" ? "Publicando..." : "Publicar"}
+              </Button>
+            )}
+            {hayPublicados && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={seccionEstadoBusy !== null || materiales.length === 0}
+                onClick={() => void setSeccionEstado("borrador")}
+              >
+                <EyeOff aria-hidden="true" /> {seccionEstadoBusy === "borrador" ? "Ocultando..." : "Ocultar"}
+              </Button>
+            )}
             <Button
               type="button"
               variant="outline"
-              disabled={seccionEstadoBusy !== null || materiales.length === 0}
-              onClick={() => void setSeccionEstado("publicado")}
+              onClick={() => { setEditingMaterial(null); setFormOpen(true); }}
             >
-              <Eye aria-hidden="true" /> {seccionEstadoBusy === "publicado" ? "Publicando..." : "Publicar"}
+              <Plus aria-hidden="true" /> Agregar material
             </Button>
-          )}
-          {hayPublicados && (
             <Button
               type="button"
               variant="outline"
-              disabled={seccionEstadoBusy !== null || materiales.length === 0}
-              onClick={() => void setSeccionEstado("borrador")}
+              onClick={() => { setReplacingFile(null); setFileDialogOpen(true); }}
             >
-              <EyeOff aria-hidden="true" /> {seccionEstadoBusy === "borrador" ? "Ocultando..." : "Ocultar"}
+              <Upload aria-hidden="true" /> Subir archivo
             </Button>
-          )}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => { setEditingMaterial(null); setFormOpen(true); }}
-          >
-            <Plus aria-hidden="true" /> Agregar material
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => { setReplacingFile(null); setFileDialogOpen(true); }}
-          >
-            <Upload aria-hidden="true" /> Subir archivo
-          </Button>
-        </div>
+          </div>
+        )}
       </div>
 
       {notice && <p className="course-sections-notice" role="status">{notice}</p>}
@@ -604,7 +616,9 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
                 <div className="course-material-details">
                   <div className="course-material-title">
                     <strong>{material.titulo}</strong>
-                    <span className={`course-material-status ${material.estado}`}>{material.estado}</span>
+                    {!soloPublicados && (
+                      <span className={`course-material-status ${material.estado}`}>{material.estado}</span>
+                    )}
                   </div>
                   {material.tipo === "texto" && material.contenido && (
                     <p className="course-material-text">{getEditorText(material.contenido)}</p>
@@ -621,18 +635,20 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
                   )}
                 </div>
                 <div className="course-material-actions">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={material.estado === "publicado" ? `Ocultar ${material.titulo}` : `Publicar ${material.titulo}`}
-                    title={material.estado === "publicado" ? "Ocultar material" : "Publicar material"}
-                    disabled={estadoBusyId === material.id}
-                    onClick={() => void toggleMaterialEstado(material)}
-                  >
-                    {material.estado === "publicado" ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-                  </Button>
-                  {material.tipo !== "archivo" && (
+                  {manage && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={material.estado === "publicado" ? `Ocultar ${material.titulo}` : `Publicar ${material.titulo}`}
+                      title={material.estado === "publicado" ? "Ocultar material" : "Publicar material"}
+                      disabled={estadoBusyId === material.id}
+                      onClick={() => void toggleMaterialEstado(material)}
+                    >
+                      {material.estado === "publicado" ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                    </Button>
+                  )}
+                  {manage && material.tipo !== "archivo" && (
                     <Button
                       type="button"
                       variant="ghost"
@@ -647,43 +663,48 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
                     <>
                       <Button
                         type="button"
-                        variant="ghost"
-                        size="icon"
+                        variant="outline"
                         aria-label={`Descargar ${material.nombre_original ?? material.titulo}`}
                         disabled={downloadingId === material.id}
                         onClick={() => void downloadFile(material)}
                       >
-                        <Download aria-hidden="true" />
+                        <Download aria-hidden="true" /> {downloadingId === material.id ? "Descargando..." : "Descargar"}
+                      </Button>
+                      {manage && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Reemplazar archivo ${material.nombre_original ?? material.titulo}`}
+                          onClick={() => { setReplacingFile(material); setFileDialogOpen(true); }}
+                        >
+                          <RefreshCw aria-hidden="true" />
+                        </Button>
+                      )}
+                    </>
+                  )}
+                  {manage && (
+                    <>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Mover o reordenar ${material.titulo}`}
+                        onClick={() => setMovingMaterial(material)}
+                      >
+                        <ArrowDownUp aria-hidden="true" />
                       </Button>
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`Reemplazar archivo ${material.nombre_original ?? material.titulo}`}
-                        onClick={() => { setReplacingFile(material); setFileDialogOpen(true); }}
+                        aria-label={`Eliminar ${material.titulo}`}
+                        onClick={() => setDeleteTarget(material)}
                       >
-                        <RefreshCw aria-hidden="true" />
+                        <Trash2 aria-hidden="true" />
                       </Button>
                     </>
                   )}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Mover o reordenar ${material.titulo}`}
-                    onClick={() => setMovingMaterial(material)}
-                  >
-                    <ArrowDownUp aria-hidden="true" />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Eliminar ${material.titulo}`}
-                    onClick={() => setDeleteTarget(material)}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
                 </div>
               </li>
             ))}

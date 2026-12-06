@@ -37,9 +37,13 @@ export function CursoDetail() {
     role === "docente" &&
     courseQuery.data?.docente_id !== null &&
     profile?.id === String(courseQuery.data?.docente_id);
+  const canConsultContent =
+    role === "admin" ||
+    role === "alumno" ||
+    canManageContent;
   const tabs = [
     { id: "informacion", label: "Información del curso", icon: BookOpen },
-    ...(canManageContent ? [{ id: "contenido", label: "Contenido de la materia", icon: Layers }] : []),
+    ...(canConsultContent ? [{ id: "contenido", label: "Contenido de la materia", icon: Layers }] : []),
     ...(role !== "alumno" ? [{ id: "participantes", label: "Participantes del curso", icon: Users }] : []),
   ];
   const selectedTab = tabs.some((tab) => tab.id === activeTab) ? activeTab : "informacion";
@@ -147,8 +151,12 @@ export function CursoDetail() {
               </section>
             )}
 
-            {selectedTab === "contenido" && canManageContent && (
-              <CursoSeccionesPanel cursoId={courseQuery.data.id} />
+            {selectedTab === "contenido" && canConsultContent && (
+              <CursoSeccionesPanel
+                cursoId={courseQuery.data.id}
+                manage={canManageContent}
+                soloPublicados={role === "alumno"}
+              />
             )}
 
             {selectedTab === "participantes" && role !== "alumno" && (

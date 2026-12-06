@@ -15,6 +15,8 @@ import type { CursoSeccion, CursoSeccionPayload } from "@/features/cursos/types/
 
 interface Props {
   cursoId: number;
+  manage?: boolean;
+  soloPublicados?: boolean;
 }
 
 interface SeccionDialogProps {
@@ -114,7 +116,11 @@ function SeccionDialog({ cursoId, seccion, onClose, onSaved }: SeccionDialogProp
   );
 }
 
-export function CursoSeccionesPanel({ cursoId }: Props) {
+export function CursoSeccionesPanel({
+  cursoId,
+  manage = true,
+  soloPublicados = false,
+}: Props) {
   const queryClient = useQueryClient();
   const [dialogSeccion, setDialogSeccion] = useState<CursoSeccion | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -129,7 +135,14 @@ export function CursoSeccionesPanel({ cursoId }: Props) {
     queryFn: () => listCursoSecciones(cursoId),
   });
 
-  const secciones = query.data ?? [];
+  const secciones = (query.data ?? [])
+    .map((seccion) => soloPublicados
+      ? {
+          ...seccion,
+          materiales: seccion.materiales.filter((material) => material.estado === "publicado"),
+        }
+      : seccion)
+    .filter((seccion) => !soloPublicados || seccion.materiales.length > 0);
 
   const saved = (_seccion: CursoSeccion) => {
     queryClient.invalidateQueries({ queryKey: ["curso", cursoId, "secciones"] });
@@ -193,16 +206,26 @@ export function CursoSeccionesPanel({ cursoId }: Props) {
 
   return (
     <section className="course-sections" aria-labelledby="course-sections-title">
-      <div className="course-sections-heading">
-        <div>
-          <span className="course-eyebrow">CONTENIDO DEL CURSO</span>
-          <h2 id="course-sections-title">Contenido de la materia</h2>
-          <p>Organiza el contenido del curso por unidades o temas.</p>
+      {manage ? (
+        <div className="course-sections-heading">
+          <div>
+            <span className="course-eyebrow">CONTENIDO DEL CURSO</span>
+            <h2 id="course-sections-title">Contenido de la materia</h2>
+            <p>Organiza el contenido del curso por unidades o temas.</p>
+          </div>
+          <Button type="button" onClick={() => { setDialogSeccion(null); setDialogOpen(true); }}>
+            <Plus aria-hidden="true" /> Nueva sección
+          </Button>
         </div>
-        <Button type="button" onClick={() => { setDialogSeccion(null); setDialogOpen(true); }}>
-          <Plus aria-hidden="true" /> Nueva sección
-        </Button>
-      </div>
+      ) : (
+        <div className="course-sections-heading">
+          <div>
+            <span className="course-eyebrow">CONTENIDO DEL CURSO</span>
+            <h2 id="course-sections-title">Contenido de la materia</h2>
+            <p>{soloPublicados ? "Consulta los materiales publicados." : "Consulta las secciones y sus materiales."}</p>
+          </div>
+        </div>
+      )}
 
       {notice && <p className="course-sections-notice" role="status">{notice}</p>}
       {actionError && <p className="course-sections-error" role="alert"><CircleAlert size={14} aria-hidden="true" /> {actionError}</p>}
@@ -215,55 +238,66 @@ export function CursoSeccionesPanel({ cursoId }: Props) {
         </p>
       ) : secciones.length === 0 ? (
         <div className="course-sections-empty">
-          <p>Aún no hay secciones en este curso.</p>
-          <Button type="button" variant="outline" onClick={() => { setDialogSeccion(null); setDialogOpen(true); }}>
-            <Plus aria-hidden="true" /> Crear primera sección
-          </Button>
+          <p>{soloPublicados ? "Aún no hay materiales publicados en este curso." : "Aún no hay secciones en este curso."}</p>
+          {manage && (
+            <Button type="button" variant="outline" onClick={() => { setDialogSeccion(null); setDialogOpen(true); }}>
+              <Plus aria-hidden="true" /> Crear primera sección
+            </Button>
+          )}
         </div>
       ) : (
         <ol className="course-sections-list" aria-label="Lista de secciones">
           {secciones.map((seccion) => (
             <li
               key={seccion.id}
-              draggable={!savingOrder}
+              draggable={manage && !savingOrder}
               onDragStart={(event: DragEvent<HTMLLIElement>) => {
+                if (!manage) return;
                 setDraggedId(seccion.id);
                 event.dataTransfer.effectAllowed = "move";
               }}
-              onDragOver={(event) => event.preventDefault()}
-              onDragEnter={(event) => event.preventDefault()}
-              onDrop={(event) => { event.preventDefault(); void drop(seccion.id); }}
-              onDragEnd={() => setDraggedId(null)}
-              className={draggedId === seccion.id ? "is-dragging" : ""}
+              onDragOver={(event) => { if (manage) event.preventDefault(); }}
+              onDragEnter={(event) => { if (manage) event.preventDefault(); }}
+              onDrop={(event) => { if (!manage) return; event.preventDefault(); void drop(seccion.id); }}
+              onDragEnd={() => { if (manage) setDraggedId(null); }}
+              className={`${draggedId === seccion.id ? "is-dragging" : ""}${manage ? " is-manageable" : ""}`}
             >
-              <GripVertical className="course-section-grip" aria-label="Arrastrar sección" />
+              {manage && <GripVertical className="course-section-grip" aria-label="Arrastrar sección" />}
               <div className="course-section-number">{seccion.orden}</div>
               <div className="course-section-content">
                 <strong>{seccion.titulo}</strong>
                 {seccion.descripcion && <p>{seccion.descripcion}</p>}
               </div>
-              <div className="course-section-actions">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Editar ${seccion.titulo}`}
-                  onClick={() => { setDialogSeccion(seccion); setDialogOpen(true); }}
-                >
-                  <Pencil aria-hidden="true" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Eliminar ${seccion.titulo}`}
-                  onClick={() => setDeleteTarget(seccion)}
-                >
-                  <Trash2 aria-hidden="true" />
-                </Button>
-              </div>
+              {manage && (
+                <div className="course-section-actions">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Editar ${seccion.titulo}`}
+                    onClick={() => { setDialogSeccion(seccion); setDialogOpen(true); }}
+                  >
+                    <Pencil aria-hidden="true" />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Eliminar ${seccion.titulo}`}
+                    onClick={() => setDeleteTarget(seccion)}
+                  >
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                </div>
+              )}
               <div className="course-section-materials">
-                <CursoMaterialesPanel cursoId={cursoId} seccion={seccion} secciones={secciones} />
+                <CursoMaterialesPanel
+                  cursoId={cursoId}
+                  seccion={seccion}
+                  secciones={secciones}
+                  manage={manage}
+                  soloPublicados={soloPublicados}
+                />
               </div>
             </li>
           ))}
