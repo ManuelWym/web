@@ -397,6 +397,37 @@ export async function deleteCursoMaterial(materialId: string): Promise<void> {
   }
 }
 
+export async function updateCursoMaterialEstado(
+  materialId: string,
+  estado: "borrador" | "publicado",
+): Promise<CursoMaterial> {
+  try {
+    const response = await apiClient.patch<unknown>(
+      `/materiales/${encodeURIComponent(materialId)}/estado`,
+      { estado },
+      { headers: getHeaders() },
+    );
+    return parseMaterialResponse(response.data);
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo actualizar la visibilidad del material"));
+  }
+}
+
+export async function updateCursoSeccionMaterialesEstado(
+  seccionId: string,
+  estado: "borrador" | "publicado",
+): Promise<void> {
+  try {
+    await apiClient.patch(
+      `/secciones/${encodeURIComponent(seccionId)}/materiales/estado`,
+      { estado },
+      { headers: getHeaders() },
+    );
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo actualizar la visibilidad de los materiales"));
+  }
+}
+
 export async function uploadCursoArchivo(
   seccionId: string,
   titulo: string,

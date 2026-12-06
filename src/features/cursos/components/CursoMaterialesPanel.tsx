@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowDownUp, ChevronDown, CircleAlert, Download, ExternalLink, FileText, Link as LinkIcon, Pencil, Plus, RefreshCw, Save, Trash2, Upload, X } from "lucide-react";
+import { ArrowDownUp, ChevronDown, CircleAlert, Download, ExternalLink, Eye, EyeOff, FileText, Link as LinkIcon, Pencil, Plus, RefreshCw, Save, Trash2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   createCursoMaterial,
@@ -10,6 +10,8 @@ import {
   replaceCursoArchivo,
   uploadCursoArchivo,
   updateCursoMaterial,
+  updateCursoMaterialEstado,
+  updateCursoSeccionMaterialesEstado,
 } from "@/features/cursos/services/CursoService";
 import type {
   CursoMaterial,
@@ -432,10 +434,14 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
   const [deleteTarget, setDeleteTarget] = useState<CursoMaterial | null>(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [estadoBusyId, setEstadoBusyId] = useState<string | null>(null);
+  const [seccionEstadoBusy, setSeccionEstadoBusy] = useState<"borrador" | "publicado" | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const materiales = [...seccion.materiales].sort((a, b) => a.orden - b.orden);
+  const hayPublicados = materiales.some((material) => material.estado === "publicado");
+  const hayBorradores = materiales.some((material) => material.estado === "borrador");
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["curso", cursoId, "secciones"] });
@@ -494,6 +500,36 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
     }
   };
 
+  const toggleMaterialEstado = async (material: CursoMaterial) => {
+    const nextEstado = material.estado === "publicado" ? "borrador" : "publicado";
+    setEstadoBusyId(material.id);
+    setError("");
+    try {
+      await updateCursoMaterialEstado(material.id, nextEstado);
+      setNotice(nextEstado === "publicado" ? "Material publicado." : "Material ocultado.");
+      refresh();
+    } catch (estadoError) {
+      setError(estadoError instanceof Error ? estadoError.message : "No se pudo cambiar la visibilidad del material.");
+    } finally {
+      setEstadoBusyId(null);
+    }
+  };
+
+  const setSeccionEstado = async (estado: "borrador" | "publicado") => {
+    if (materiales.length === 0) return;
+    setSeccionEstadoBusy(estado);
+    setError("");
+    try {
+      await updateCursoSeccionMaterialesEstado(seccion.id, estado);
+      setNotice(estado === "publicado" ? "Todos los materiales fueron publicados." : "Todos los materiales fueron ocultados.");
+      refresh();
+    } catch (estadoError) {
+      setError(estadoError instanceof Error ? estadoError.message : "No se pudo cambiar la visibilidad de la sección.");
+    } finally {
+      setSeccionEstadoBusy(null);
+    }
+  };
+
   return (
     <div className="course-materials">
       <div className="course-materials-heading">
@@ -512,6 +548,26 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
           </button>
         </h3>
         <div className="course-material-create-actions">
+          {hayBorradores && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={seccionEstadoBusy !== null || materiales.length === 0}
+              onClick={() => void setSeccionEstado("publicado")}
+            >
+              <Eye aria-hidden="true" /> {seccionEstadoBusy === "publicado" ? "Publicando..." : "Publicar"}
+            </Button>
+          )}
+          {hayPublicados && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={seccionEstadoBusy !== null || materiales.length === 0}
+              onClick={() => void setSeccionEstado("borrador")}
+            >
+              <EyeOff aria-hidden="true" /> {seccionEstadoBusy === "borrador" ? "Ocultando..." : "Ocultar"}
+            </Button>
+          )}
           <Button
             type="button"
             variant="outline"
@@ -565,6 +621,17 @@ export function CursoMaterialesPanel({ cursoId, seccion, secciones }: Props) {
                   )}
                 </div>
                 <div className="course-material-actions">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={material.estado === "publicado" ? `Ocultar ${material.titulo}` : `Publicar ${material.titulo}`}
+                    title={material.estado === "publicado" ? "Ocultar material" : "Publicar material"}
+                    disabled={estadoBusyId === material.id}
+                    onClick={() => void toggleMaterialEstado(material)}
+                  >
+                    {material.estado === "publicado" ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                  </Button>
                   {material.tipo !== "archivo" && (
                     <Button
                       type="button"
