@@ -130,6 +130,7 @@ export function CursoSeccionesPanel({
   const [savingOrder, setSavingOrder] = useState(false);
   const [notice, setNotice] = useState("");
   const [actionError, setActionError] = useState("");
+  const deleteDialogRef = useRef<HTMLDialogElement>(null);
   const query = useQuery({
     queryKey: ["curso", cursoId, "secciones"],
     queryFn: () => listCursoSecciones(cursoId),
@@ -143,6 +144,16 @@ export function CursoSeccionesPanel({
         }
       : seccion)
     .filter((seccion) => !soloPublicados || seccion.materiales.length > 0);
+
+  useEffect(() => {
+    const dialog = deleteDialogRef.current;
+    if (deleteTarget && dialog && !dialog.open) dialog.showModal();
+  }, [deleteTarget]);
+
+  const closeDelete = () => {
+    setDeleteTarget(null);
+    setDeleteMaterialsCount(null);
+  };
 
   const saved = (_seccion: CursoSeccion) => {
     queryClient.invalidateQueries({ queryKey: ["curso", cursoId, "secciones"] });
@@ -314,7 +325,13 @@ export function CursoSeccionesPanel({
       )}
 
       {deleteTarget && (
-        <dialog open className="course-sections-dialog course-sections-confirm" aria-labelledby="course-section-delete-title">
+        <dialog
+          ref={deleteDialogRef}
+          className="course-sections-dialog course-sections-confirm"
+          aria-labelledby="course-section-delete-title"
+          onCancel={(event) => { if (savingOrder) event.preventDefault(); }}
+          onClose={closeDelete}
+        >
           <header className="course-sections-dialog-header">
             <div>
               <h2 id="course-section-delete-title">Eliminar sección</h2>
@@ -328,7 +345,7 @@ export function CursoSeccionesPanel({
             </p>
           )}
           <div className="course-sections-form-actions">
-            <Button type="button" variant="outline" disabled={savingOrder} onClick={() => { setDeleteTarget(null); setDeleteMaterialsCount(null); }}>Cancelar</Button>
+            <Button type="button" variant="outline" disabled={savingOrder} onClick={() => deleteDialogRef.current?.close()}>Cancelar</Button>
             <Button type="button" disabled={savingOrder} onClick={() => void remove(deleteMaterialsCount !== null)} className="course-sections-delete">
               <Trash2 aria-hidden="true" /> {savingOrder ? "Eliminando..." : deleteMaterialsCount !== null ? "Eliminar sección y materiales" : "Eliminar"}
             </Button>

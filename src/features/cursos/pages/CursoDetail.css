@@ -878,6 +878,8 @@
 .course-sections-dialog {
   width: min(calc(100vw - 2rem), 34rem);
   max-height: calc(100vh - 2rem);
+  /* El reset global (* { margin: 0 }) quita el margin: auto que centra los diálogos modales. */
+  margin: auto;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 0.9rem;

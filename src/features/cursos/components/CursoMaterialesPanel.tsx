@@ -447,11 +447,17 @@ export function CursoMaterialesPanel({
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const deleteDialogRef = useRef<HTMLDialogElement>(null);
   const materiales = [...seccion.materiales]
     .filter((material) => !soloPublicados || material.estado === "publicado")
     .sort((a, b) => a.orden - b.orden);
   const hayPublicados = materiales.some((material) => material.estado === "publicado");
   const hayBorradores = materiales.some((material) => material.estado === "borrador");
+
+  useEffect(() => {
+    const dialog = deleteDialogRef.current;
+    if (deleteTarget && dialog && !dialog.open) dialog.showModal();
+  }, [deleteTarget]);
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["curso", cursoId, "secciones"] });
@@ -737,7 +743,13 @@ export function CursoMaterialesPanel({
         />
       )}
       {deleteTarget && (
-        <dialog open className="course-sections-dialog course-sections-confirm" aria-labelledby="course-material-delete-title">
+        <dialog
+          ref={deleteDialogRef}
+          className="course-sections-dialog course-sections-confirm"
+          aria-labelledby="course-material-delete-title"
+          onCancel={(event) => { if (busy) event.preventDefault(); }}
+          onClose={() => setDeleteTarget(null)}
+        >
           <header className="course-sections-dialog-header">
             <div>
               <h2 id="course-material-delete-title">Eliminar material</h2>
@@ -746,7 +758,7 @@ export function CursoMaterialesPanel({
           </header>
           <p>¿Deseas eliminar <strong>{deleteTarget.titulo}</strong>?{deleteTarget.tipo === "archivo" ? " También se eliminará el archivo asociado." : ""}</p>
           <div className="course-sections-form-actions">
-            <Button type="button" variant="outline" disabled={busy} onClick={() => setDeleteTarget(null)}>Cancelar</Button>
+            <Button type="button" variant="outline" disabled={busy} onClick={() => deleteDialogRef.current?.close()}>Cancelar</Button>
             <Button type="button" className="course-sections-delete" disabled={busy} onClick={() => void remove()}>
               <Trash2 aria-hidden="true" /> {busy ? "Eliminando..." : "Eliminar"}
             </Button>
