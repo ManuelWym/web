@@ -419,7 +419,7 @@ export async function updateCursoSeccionMaterialesEstado(
 ): Promise<void> {
   try {
     await apiClient.patch(
-      `/secciones/${encodeURIComponent(seccionId)}/materiales/estado`,
+      `/secciones/${encodeURIComponent(seccionId)}/estado`,
       { estado },
       { headers: getHeaders() },
     );
