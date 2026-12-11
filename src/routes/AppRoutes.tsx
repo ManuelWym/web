@@ -1,13 +1,15 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { AdminDashboard } from "@/features/admin/pages/AdminDashboard";
 import { AdminCursos } from "@/features/admin/pages/AdminCursos";
+import { AdminCursoDetail } from "@/features/admin/pages/AdminCursoDetail";
 import { AdminGrupos } from "@/features/admin/pages/AdminGrupos";
 import { AdminMaterias } from "@/features/admin/pages/AdminMaterias";
 import { AdminUpdate } from "@/features/admin/pages/AdminUpdate";
 import { AdminUsuarios } from "@/features/admin/pages/AdminUsuarios";
+import { AlumnoCursoDetail } from "@/features/alumno/pages/AlumnoCursoDetail";
 import { DashboardAlumno } from "@/features/alumno/pages/DashboardAlumno";
-import { CursoDetail } from "@/features/cursos/pages/CursoDetail";
 import { CampusFeaturePage } from "@/features/shared/pages/CampusFeaturePage";
+import { DocenteCursoDetail } from "@/features/docente/pages/DocenteCursoDetail";
 import { DocenteDashboard } from "@/features/docente/pages/DocenteDashboard";
 import { ChangeNip } from "@/features/auth/pages/ChangeNip";
 import { Profile } from "@/features/auth/pages/Profile";
@@ -16,6 +18,7 @@ import { AuthLayout } from "@/layouts/AuthLayout";
 import { AlumnoLayout } from "@/layouts/AlumnoLayout";
 import { DocenteLayout } from "@/layouts/DocenteLayout";
 import { CampusHomeRoute } from "@/routes/CampusHomeRoute";
+import { CursoDetailRedirectRoute } from "@/routes/CursoDetailRedirectRoute";
 import { LoginRoute } from "@/routes/LoginRoute";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
 import { RoleProtectedRoute } from "@/routes/RoleProtectedRoute";
@@ -46,7 +49,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "cursos/:cursoId",
-            element: <CursoDetail />,
+            element: <CursoDetailRedirectRoute />,
           },
           {
             path: "mensajes",
@@ -88,7 +91,10 @@ export const router = createBrowserRouter([
               {
                 path: "alumno",
                 element: <AlumnoLayout />,
-                children: [{ index: true, element: <DashboardAlumno /> }],
+                children: [
+                  { index: true, element: <DashboardAlumno /> },
+                  { path: "cursos/:cursoId", element: <AlumnoCursoDetail /> },
+                ],
               },
             ],
           },
@@ -98,7 +104,10 @@ export const router = createBrowserRouter([
               {
                 path: "docente",
                 element: <DocenteLayout />,
-                children: [{ index: true, element: <DocenteDashboard /> }],
+                children: [
+                  { index: true, element: <DocenteDashboard /> },
+                  { path: "cursos/:cursoId", element: <DocenteCursoDetail /> },
+                ],
               },
             ],
           },
@@ -122,6 +131,7 @@ export const router = createBrowserRouter([
                       { path: "cursos", element: <AdminCursos /> },
                     ],
                   },
+                  { path: "cursos/:cursoId", element: <AdminCursoDetail /> },
                   { path: "update", element: <AdminUpdate /> },
                 ],
               },

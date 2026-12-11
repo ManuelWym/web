@@ -1,0 +1,123 @@
+.course-sections-dialog-header,
+.course-sections-form-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.course-sections-dialog {
+  width: min(calc(100vw - 2rem), 34rem);
+  max-height: calc(100vh - 2rem);
+  /* El reset global (* { margin: 0 }) quita el margin: auto que centra los diálogos modales. */
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 24px 70px rgb(15 23 42 / 24%);
+  color: var(--foreground);
+}
+
+.course-sections-dialog::backdrop {
+  background: rgb(15 23 42 / 45%);
+  backdrop-filter: blur(2px);
+}
+
+.course-sections-dialog-header {
+  align-items: center;
+  padding: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.course-sections-dialog-header h2 {
+  margin: 0;
+  color: var(--uas-blue);
+  font-size: 1.15rem;
+}
+
+.course-sections-dialog-header p {
+  margin: 0.25rem 0 0;
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.course-sections-form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.course-sections-form label {
+  display: grid;
+  gap: 0.4rem;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.course-sections-form label span {
+  color: #b91c1c;
+}
+
+.course-sections-form input,
+.course-sections-form textarea,
+.course-sections-form select {
+  width: 100%;
+  border: 1px solid #dbe3f0;
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 400;
+}
+
+.course-sections-form input {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.65rem;
+}
+
+.course-sections-form textarea {
+  resize: vertical;
+  padding: 0.65rem;
+}
+
+.course-sections-form input:focus,
+.course-sections-form textarea:focus,
+.course-sections-form select:focus {
+  border-color: var(--uas-blue);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(8 33 84 / 12%);
+}
+
+.course-sections-form label small {
+  justify-self: end;
+  color: #94a3b8;
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+
+.course-sections-form-actions {
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}
+
+.course-sections-confirm {
+  padding: 0;
+}
+
+.course-sections-confirm > p {
+  padding: 1.25rem;
+  margin: 0;
+  color: #475569;
+}
+
+.course-sections-confirm .course-sections-form-actions {
+  padding: 0 1.25rem 1.25rem;
+}
+
+.course-sections-delete {
+  background: #b91c1c;
+  color: #fff;
+}

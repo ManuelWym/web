@@ -26,7 +26,7 @@ export function AdminCursosTable({ cursos, roman, onEditDocente }: Props) {
           {cursos.map((curso) => (
             <tr key={curso.id}>
               <td className="cursos-name">
-                <Link to={`/cursos/${curso.id}`} className="cursos-detail-link">
+                <Link to={`/admin/cursos/${curso.id}`} className="cursos-detail-link">
                   {curso.nombre}
                 </Link>
               </td>

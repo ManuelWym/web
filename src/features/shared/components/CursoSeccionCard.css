@@ -1,0 +1,193 @@
+.course-sections-list {
+  display: grid;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 0.65rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-sections-list li {
+  display: grid;
+  grid-template-columns: 2.1rem minmax(0, 0.65fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 4.25rem;
+  padding: 0.7rem;
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #dbe3f0;
+  border-radius: var(--radius-md);
+  background: #fff;
+  transition: border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+
+.course-sections-list li.is-manageable {
+  grid-template-columns: auto 2.1rem minmax(0, 0.65fr) minmax(0, 1.35fr) auto;
+}
+
+.course-sections-list li:hover {
+  border-color: #9ab0cf;
+  box-shadow: 0 5px 16px rgb(8 33 84 / 8%);
+}
+
+.course-sections-list li.is-dragging {
+  opacity: 0.45;
+}
+
+.course-section-grip {
+  grid-column: 1;
+  width: 1.1rem;
+  color: #94a3b8;
+  cursor: grab;
+}
+
+.course-section-number {
+  grid-column: 1;
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: var(--uas-blue);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.course-sections-list li.is-manageable .course-section-number {
+  grid-column: 2;
+}
+
+.course-section-content {
+  grid-column: 2;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.course-sections-list li.is-manageable .course-section-content {
+  grid-column: 3;
+}
+
+.course-section-content strong {
+  color: #1e293b;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.course-section-content p {
+  margin: 0.2rem 0 0;
+  color: #64748b;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.course-section-actions {
+  grid-column: 5;
+  display: flex;
+  gap: 0.2rem;
+}
+
+.course-section-materials {
+  grid-column: 3;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+}
+
+.course-sections-list li.is-manageable .course-section-materials {
+  grid-column: 4;
+}
+
+.course-sections-list li.is-manageable .course-section-actions {
+  grid-column: 5;
+}
+
+@media (max-width: 1100px) {
+  .course-sections-list li,
+  .course-sections-list li.is-manageable {
+    grid-template-columns: auto 2.1rem minmax(0, 1fr) auto;
+  }
+
+  .course-sections-list li:not(.is-manageable) {
+    grid-template-columns: 2.1rem minmax(0, 1fr) auto;
+  }
+
+  .course-sections-list li .course-section-number,
+  .course-sections-list li.is-manageable .course-section-number {
+    grid-column: 2;
+  }
+
+  .course-sections-list li:not(.is-manageable) .course-section-number {
+    grid-column: 1;
+  }
+
+  .course-sections-list li .course-section-content,
+  .course-sections-list li.is-manageable .course-section-content {
+    grid-column: 3;
+  }
+
+  .course-sections-list li:not(.is-manageable) .course-section-content {
+    grid-column: 2;
+  }
+
+  .course-sections-list li .course-section-materials,
+  .course-sections-list li.is-manageable .course-section-materials {
+    grid-column: 1 / -1;
+    padding: 0.9rem 0 0;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .course-sections-list li .course-section-actions,
+  .course-sections-list li.is-manageable .course-section-actions {
+    grid-column: 4;
+  }
+}
+
+@media (max-width: 620px) {
+  .course-sections-list li {
+    grid-template-columns: auto 2.1rem minmax(0, 1fr);
+  }
+
+  .course-sections-list li:not(.is-manageable) {
+    grid-template-columns: 2.1rem minmax(0, 1fr);
+  }
+
+  .course-section-materials {
+    grid-column: 1 / -1;
+  }
+
+  .course-section-number,
+  .course-sections-list li.is-manageable .course-section-number,
+  .course-sections-list li:not(.is-manageable) .course-section-number {
+    grid-column: 2;
+  }
+
+  .course-sections-list li:not(.is-manageable) .course-section-number {
+    grid-column: 1;
+  }
+
+  .course-section-content,
+  .course-sections-list li.is-manageable .course-section-content,
+  .course-sections-list li:not(.is-manageable) .course-section-content {
+    grid-column: 3;
+  }
+
+  .course-sections-list li:not(.is-manageable) .course-section-content {
+    grid-column: 2;
+  }
+
+  .course-section-actions {
+    grid-column: 3;
+    justify-self: end;
+  }
+}

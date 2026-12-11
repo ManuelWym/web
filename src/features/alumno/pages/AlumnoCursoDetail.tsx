@@ -1,0 +1,24 @@
+import { BookOpen, Layers } from "lucide-react";
+import { useParams } from "react-router";
+import { AlumnoCursoContenidoPanel } from "@/features/alumno/components/AlumnoCursoContenidoPanel";
+import { CursoDetailLayout } from "@/features/shared/components/CursoDetailLayout";
+import { CursoInfoPanel } from "@/features/shared/components/CursoInfoPanel";
+import { useCurso } from "@/features/shared/hooks/useCurso";
+
+export function AlumnoCursoDetail() {
+  const { cursoId } = useParams();
+  const { validId, query } = useCurso(cursoId);
+
+  return (
+    <CursoDetailLayout
+      backTo="/alumno"
+      backLabel="Volver a mis cursos"
+      validId={validId}
+      query={query}
+      getPanels={(curso) => [
+        { id: "informacion", label: "Información del curso", icon: BookOpen, content: <CursoInfoPanel curso={curso} /> },
+        { id: "contenido", label: "Contenido de la materia", icon: Layers, content: <AlumnoCursoContenidoPanel cursoId={curso.id} /> },
+      ]}
+    />
+  );
+}

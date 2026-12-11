@@ -1,0 +1,41 @@
+.course-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.course-back:hover {
+  color: var(--uas-blue);
+}
+
+.course-detail-panel {
+  margin-top: 1.25rem;
+}
+
+.course-detail-panel:focus-visible {
+  border-radius: var(--radius-md);
+  outline: 2px solid var(--uas-blue);
+  outline-offset: 3px;
+}
+
+.course-access-error {
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--background);
+}
+
+.course-access-error h1 {
+  margin-bottom: 0.35rem;
+  color: var(--uas-blue);
+  font-size: 1.2rem;
+}
+
+.course-access-error p {
+  color: #64748b;
+  line-height: 1.5;
+}

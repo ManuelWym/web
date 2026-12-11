@@ -1,0 +1,31 @@
+.course-empty,
+.course-error {
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--background);
+}
+
+.course-empty {
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.course-error {
+  color: #b91c1c;
+  font-size: 0.875rem;
+}
+
+.course-sections-error {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.82rem;
+}

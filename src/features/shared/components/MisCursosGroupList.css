@@ -1,0 +1,131 @@
+.course-groups {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.course-group {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--background);
+  box-shadow: 0 8px 24px rgb(8 33 84 / 6%);
+}
+
+.course-group > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.course-group h2 {
+  margin: 0.25rem 0;
+  color: var(--uas-blue);
+  font-size: 1.1rem;
+}
+
+.course-group > header > svg {
+  width: 1.5rem;
+  color: var(--uas-mostaza);
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.course-card {
+  display: flex;
+  min-height: 7.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem;
+  border: 1px solid #dbe3f0;
+  border-radius: var(--radius-md);
+  color: #1e293b;
+  text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.course-card:hover {
+  border-color: var(--uas-blue);
+  box-shadow: 0 8px 20px rgb(8 33 84 / 12%);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.course-card > svg:last-child {
+  width: 1rem;
+  flex: 0 0 auto;
+  color: var(--uas-blue);
+}
+
+.course-card-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.6rem;
+  background: #eef2ff;
+  color: var(--uas-blue);
+}
+
+.course-card-icon svg {
+  width: 1.15rem;
+}
+
+.course-card-body {
+  display: grid;
+  flex: 1;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.course-card-body strong {
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+
+.course-card-body small {
+  color: #64748b;
+  font-size: 0.76rem;
+}
+
+.course-card-body small:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--uas-mostaza);
+}
+
+.course-no-results {
+  margin-top: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.course-no-results > svg {
+  width: 2rem;
+  height: 2rem;
+  color: var(--uas-mostaza);
+}
+
+.course-no-results h2 {
+  color: var(--uas-blue);
+  font-size: 1.1rem;
+}
+
+.course-group header p,
+.course-no-results p {
+  color: #64748b;
+  line-height: 1.5;
+}

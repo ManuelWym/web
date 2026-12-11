@@ -1,32 +1,17 @@
-import { useEffect, useState } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Search, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { listCursoAlumnos } from "@/features/cursos/services/CursoService";
+import { CursoStatusMessage } from "@/features/shared/components/CursoStatusMessage";
+import { useCursoAlumnos } from "@/features/shared/hooks/useCursoAlumnos";
+import "./CursoAlumnosPanel.css";
 
 interface CursoAlumnosPanelProps {
   cursoId: number;
 }
 
+/** Participantes del curso: lo consultan el admin y el docente. */
 export function CursoAlumnosPanel({ cursoId }: CursoAlumnosPanelProps) {
-  const [buscar, setBuscar] = useState("");
-  const [buscarDebounced, setBuscarDebounced] = useState("");
-  const [page, setPage] = useState(1);
-
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      setBuscarDebounced(buscar.trim());
-      setPage(1);
-    }, 300);
-    return () => window.clearTimeout(timeoutId);
-  }, [buscar]);
-
-  const alumnosQuery = useQuery({
-    queryKey: ["curso", cursoId, "alumnos", buscarDebounced, page],
-    queryFn: () => listCursoAlumnos(cursoId, { buscar: buscarDebounced || undefined, page }),
-    placeholderData: keepPreviousData,
-  });
-  const alumnosPage = alumnosQuery.data;
+  const { query, buscar, setBuscar, setPage } = useCursoAlumnos(cursoId);
+  const alumnosPage = query.data;
   const meta = alumnosPage?.meta;
   const from = meta && meta.total > 0 ? (meta.current_page - 1) * meta.per_page + 1 : 0;
   const to = meta ? Math.min(meta.current_page * meta.per_page, meta.total) : 0;
@@ -57,12 +42,12 @@ export function CursoAlumnosPanel({ cursoId }: CursoAlumnosPanelProps) {
         </span>
       </label>
 
-      {alumnosQuery.isPending ? (
-        <p className="course-empty" role="status">Cargando alumnos…</p>
-      ) : alumnosQuery.error ? (
-        <p className="course-error" role="alert">
-          {alumnosQuery.error instanceof Error ? alumnosQuery.error.message : "No se pudieron cargar los alumnos."}
-        </p>
+      {query.isPending ? (
+        <CursoStatusMessage tone="loading">Cargando alumnos…</CursoStatusMessage>
+      ) : query.error ? (
+        <CursoStatusMessage tone="error">
+          {query.error instanceof Error ? query.error.message : "No se pudieron cargar los alumnos."}
+        </CursoStatusMessage>
       ) : (
         <>
           <div className="course-table-wrap">
