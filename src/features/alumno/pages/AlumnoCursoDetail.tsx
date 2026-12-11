@@ -1,5 +1,6 @@
-import { BookOpen, Layers } from "lucide-react";
+import { BookOpen, ClipboardCheck, Layers } from "lucide-react";
 import { useParams } from "react-router";
+import { AlumnoAsistenciaHistorial } from "@/features/alumno/components/AlumnoAsistenciaHistorial";
 import { AlumnoCursoContenidoPanel } from "@/features/alumno/components/AlumnoCursoContenidoPanel";
 import { CursoDetailLayout } from "@/features/shared/components/CursoDetailLayout";
 import { CursoInfoPanel } from "@/features/shared/components/CursoInfoPanel";
@@ -18,6 +19,7 @@ export function AlumnoCursoDetail() {
       getPanels={(curso) => [
         { id: "informacion", label: "Información del curso", icon: BookOpen, content: <CursoInfoPanel curso={curso} /> },
         { id: "contenido", label: "Contenido de la materia", icon: Layers, content: <AlumnoCursoContenidoPanel cursoId={curso.id} /> },
+        { id: "asistencia", label: "Asistencia", icon: ClipboardCheck, content: <AlumnoAsistenciaHistorial cursoId={curso.id} /> },
       ]}
     />
   );

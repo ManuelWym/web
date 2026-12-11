@@ -58,6 +58,10 @@ export function DocenteSesionesTable({ cursoId }: DocenteSesionesTableProps) {
     () => [...sesiones].sort(compareSesionesRecientes),
     [sesiones],
   );
+  const registrosGrafica = useMemo(
+    () => (resumenQuery.data?.alumnos ?? []).flatMap((alumno) => alumno.historial),
+    [resumenQuery.data],
+  );
   const conteosPorSesion = useMemo(() => {
     const conteos = new Map<string, ConteoAsistenciaSesion>();
 
@@ -185,7 +189,7 @@ export function DocenteSesionesTable({ cursoId }: DocenteSesionesTableProps) {
           {resumenQuery.data && (
             <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
               <DocenteAsistenciaAreaGradientChart
-                resumen={resumenQuery.data}
+                registros={registrosGrafica}
                 sesiones={sesiones}
               />
             </div>

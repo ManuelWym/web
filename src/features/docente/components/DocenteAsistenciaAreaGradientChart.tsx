@@ -84,8 +84,9 @@ function compareSesiones(a: SesionAsistenciaChartData, b: SesionAsistenciaChartD
 }
 
 export function DocenteAsistenciaAreaGradientChart({
-  resumen,
+  registros,
   sesiones,
+  alcance = "grupo",
 }: DocenteAsistenciaAreaGradientChartProps) {
   const gradientId = `asistencia-area-${useId().replace(/:/g, "")}`;
   const datos = useMemo(() => {
@@ -95,26 +96,27 @@ export function DocenteAsistenciaAreaGradientChart({
       sesionesPorId.set(sesion.id, crearPuntoSesion(sesion.id, sesion.fecha));
     }
 
-    for (const alumno of resumen.alumnos) {
-      for (const registro of alumno.historial) {
-        let sesion = sesionesPorId.get(registro.sesion_id);
-        if (!sesion) {
-          sesion = crearPuntoSesion(registro.sesion_id, registro.fecha);
-          sesionesPorId.set(registro.sesion_id, sesion);
-        }
-        sesion[registro.estado] += 1;
+    for (const registro of registros) {
+      let sesion = sesionesPorId.get(registro.sesion_id);
+      if (!sesion) {
+        sesion = crearPuntoSesion(registro.sesion_id, registro.fecha);
+        sesionesPorId.set(registro.sesion_id, sesion);
       }
+      sesion[registro.estado] += 1;
     }
 
     return [...sesionesPorId.values()].sort(compareSesiones);
-  }, [resumen.alumnos, sesiones]);
+  }, [registros, sesiones]);
+
+  const titulo = alcance === "alumno" ? "Mi asistencia por sesión" : "Asistencia por sesión";
+  const descripcion = alcance === "alumno"
+    ? "Tu estado de asistencia en cada sesión registrada del curso."
+    : "Número de alumnos en cada estado a lo largo de las sesiones del curso.";
 
   if (datos.length === 0) {
     return (
       <section aria-labelledby="attendance-area-gradient-chart-title">
-        <h2 id="attendance-area-gradient-chart-title">
-          Asistencia por sesión
-        </h2>
+        <h2 id="attendance-area-gradient-chart-title">{titulo}</h2>
         <p role="status">No hay sesiones para mostrar en el gráfico.</p>
       </section>
     );
@@ -124,10 +126,10 @@ export function DocenteAsistenciaAreaGradientChart({
     <section className="space-y-4" aria-labelledby="attendance-area-gradient-chart-title">
       <div>
         <h2 id="attendance-area-gradient-chart-title" className="text-lg font-semibold">
-          Asistencia por sesión
+          {titulo}
         </h2>
         <p className="text-sm text-muted-foreground">
-          Número de alumnos en cada estado a lo largo de las sesiones del curso.
+          {descripcion}
         </p>
       </div>
 
@@ -135,7 +137,9 @@ export function DocenteAsistenciaAreaGradientChart({
         config={chartConfig}
         className="h-[400px] w-full"
         role="img"
-        aria-label="Gráfico de área apilada con degradado de asistencia por sesión"
+        aria-label={alcance === "alumno"
+          ? "Gráfico del historial de asistencia del alumno por sesión"
+          : "Gráfico de área apilada con degradado de asistencia por sesión"}
       >
         <AreaChart data={datos} accessibilityLayer>
           <defs>

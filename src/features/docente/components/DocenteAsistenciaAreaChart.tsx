@@ -28,7 +28,11 @@ const chartConfig: ChartConfig = {
   },
 };
 
-export function DocenteAsistenciaAreaChart({ estados }: DocenteAsistenciaAreaChartProps) {
+export function DocenteAsistenciaAreaChart({
+  estados,
+  titulo = "Asistencia de la sesión",
+  descripcion = "Distribución de estados para la sesión que se está editando.",
+}: DocenteAsistenciaAreaChartProps) {
   const datos = useMemo(() => {
     const totales: Record<EstadoAsistencia, number> = {
       presente: 0,
@@ -55,8 +59,8 @@ export function DocenteAsistenciaAreaChart({ estados }: DocenteAsistenciaAreaCha
   if (totalRegistros === 0) {
     return (
       <section aria-labelledby="attendance-area-chart-title">
-        <h2 id="attendance-area-chart-title">Asistencia de la sesión</h2>
-        <p role="status">La sesión no tiene registros de asistencia para mostrar.</p>
+        <h2 id="attendance-area-chart-title">{titulo}</h2>
+        <p role="status">No hay registros de asistencia para mostrar.</p>
       </section>
     );
   }
@@ -65,10 +69,10 @@ export function DocenteAsistenciaAreaChart({ estados }: DocenteAsistenciaAreaCha
     <section className="space-y-4" aria-labelledby="attendance-area-chart-title">
       <div>
         <h2 id="attendance-area-chart-title" className="text-lg font-semibold">
-          Asistencia de la sesión
+          {titulo}
         </h2>
         <p className="text-sm text-muted-foreground">
-          Distribución de estados para la sesión que se está editando.
+          {descripcion}
         </p>
       </div>
 
@@ -76,7 +80,7 @@ export function DocenteAsistenciaAreaChart({ estados }: DocenteAsistenciaAreaCha
         config={chartConfig}
         className="mx-auto aspect-square h-[440px] w-full max-w-[480px]"
         role="img"
-        aria-label="Gráfico de dona con la distribución de estados de asistencia de la sesión"
+        aria-label={`Gráfico de dona: ${titulo.toLowerCase()}`}
       >
         <PieChart accessibilityLayer>
           <ChartTooltip

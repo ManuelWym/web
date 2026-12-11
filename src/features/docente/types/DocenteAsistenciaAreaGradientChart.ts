@@ -1,9 +1,20 @@
 import type {
-  ResumenAsistenciaCursoResource,
-  SesionClaseResource,
+  EstadoAsistencia,
 } from "@/features/docente/types/AsistenciaResource";
 
+export interface AsistenciaAreaGradientRegistro {
+  sesion_id: string;
+  fecha: string;
+  estado: EstadoAsistencia;
+}
+
+export interface AsistenciaAreaGradientSesion {
+  id: string;
+  fecha: string;
+}
+
 export interface DocenteAsistenciaAreaGradientChartProps {
-  resumen: ResumenAsistenciaCursoResource;
-  sesiones: Pick<SesionClaseResource, "id" | "fecha">[];
+  registros: AsistenciaAreaGradientRegistro[];
+  sesiones: AsistenciaAreaGradientSesion[];
+  alcance?: "grupo" | "alumno";
 }
