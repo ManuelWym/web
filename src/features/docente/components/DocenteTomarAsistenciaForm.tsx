@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DocenteAsistenciaAreaChart } from "@/features/docente/components/DocenteAsistenciaAreaChart";
 import { SelectorAsistencia } from "@/features/docente/components/SelectorAsistencia";
 import {
   useDocenteSesionSave,
@@ -73,6 +74,11 @@ export function DocenteTomarAsistenciaForm({
   const alumnosVisibles = alumnos.slice(indiceInicio, indiceInicio + ALUMNOS_POR_PAGINA);
   const desde = alumnos.length > 0 ? indiceInicio + 1 : 0;
   const hasta = Math.min(indiceInicio + ALUMNOS_POR_PAGINA, alumnos.length);
+  const estadosSesion = sesion
+    ? sesion.asistencias.map(
+        ({ alumno_id, estado }) => asistencias[alumno_id]?.estado ?? estado,
+      )
+    : [];
 
   const updateAsistencia = (alumnoId: string, changes: Partial<AsistenciaFormValue>) => {
     setAsistencias((current) => ({
@@ -154,6 +160,7 @@ export function DocenteTomarAsistenciaForm({
   };
 
   return (
+    <div className="space-y-6">
       <form
         className="course-sections-form rounded-xl border border-border bg-card shadow-sm"
         onSubmit={submit}
@@ -302,5 +309,12 @@ export function DocenteTomarAsistenciaForm({
           </Button>
         </div>
       </form>
+
+      {sesion && (
+        <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+          <DocenteAsistenciaAreaChart estados={estadosSesion} />
+        </div>
+      )}
+    </div>
   );
 }

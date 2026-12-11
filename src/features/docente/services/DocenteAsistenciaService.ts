@@ -3,9 +3,14 @@ import type { ApiErrorResponse } from "@/features/auth/types/ApiErrorResponse";
 import type {
   ActualizarSesionPayload,
   ActualizarSesionResponse,
+  AlumnoResumenAsistenciaResource,
   AsistenciaResource,
+  HistorialAsistenciaResource,
+  OrdenAsistenciaCurso,
   RegistrarSesionPayload,
   RegistrarSesionResponse,
+  ResumenAsistenciaCursoResource,
+  ResumenAsistenciaCursoResponse,
   SesionClaseDetalleResponse,
   SesionClaseResource,
   EstadoAsistencia,
@@ -40,6 +45,13 @@ function isEstadoAsistencia(value: unknown): value is EstadoAsistencia {
     value === "justificado";
 }
 
+function nonNegativeInteger(value: unknown, field: string): number {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    throw new Error(`La API devolvió un valor no válido para ${field}.`);
+  }
+  return value;
+}
+
 function parseAsistencia(value: unknown): AsistenciaResource {
   if (!isRecord(value) || !isEstadoAsistencia(value.estado)) {
     throw new Error("La API devolvió un registro de asistencia no válido.");
@@ -51,6 +63,72 @@ function parseAsistencia(value: unknown): AsistenciaResource {
     nombre: typeof value.nombre === "string" ? value.nombre : "",
     estado: value.estado,
     observacion: typeof value.observacion === "string" ? value.observacion : null,
+  };
+}
+
+function parseHistorialAsistencia(value: unknown): HistorialAsistenciaResource {
+  if (
+    !isRecord(value) ||
+    (typeof value.sesion_id !== "string" && typeof value.sesion_id !== "number") ||
+    typeof value.fecha !== "string" ||
+    !isEstadoAsistencia(value.estado) ||
+    (typeof value.observacion !== "string" && value.observacion !== null)
+  ) {
+    throw new Error("La API devolvió un elemento del historial con formato no válido.");
+  }
+
+  return {
+    sesion_id: String(value.sesion_id),
+    fecha: value.fecha,
+    estado: value.estado,
+    observacion: value.observacion,
+  };
+}
+
+function parseAlumnoResumenAsistencia(value: unknown): AlumnoResumenAsistenciaResource {
+  if (
+    !isRecord(value) ||
+    typeof value.alumno_id !== "number" ||
+    !Number.isSafeInteger(value.alumno_id) ||
+    value.alumno_id <= 0 ||
+    typeof value.numero_cuenta !== "string" ||
+    typeof value.nombre !== "string" ||
+    (typeof value.porcentaje !== "number" && value.porcentaje !== null) ||
+    !Array.isArray(value.historial)
+  ) {
+    throw new Error("La API devolvió el resumen de un alumno con formato no válido.");
+  }
+
+  return {
+    alumno_id: value.alumno_id,
+    numero_cuenta: value.numero_cuenta,
+    nombre: value.nombre,
+    presentes: nonNegativeInteger(value.presentes, "presentes"),
+    retardos: nonNegativeInteger(value.retardos, "retardos"),
+    ausencias: nonNegativeInteger(value.ausencias, "ausencias"),
+    justificadas: nonNegativeInteger(value.justificadas, "justificadas"),
+    porcentaje: value.porcentaje,
+    historial: value.historial.map(parseHistorialAsistencia),
+  };
+}
+
+function parseResumenAsistenciaCurso(value: unknown): ResumenAsistenciaCursoResource {
+  if (
+    !isRecord(value) ||
+    typeof value.curso_id !== "number" ||
+    !Number.isSafeInteger(value.curso_id) ||
+    value.curso_id <= 0 ||
+    (typeof value.promedio_grupo !== "number" && value.promedio_grupo !== null) ||
+    !Array.isArray(value.alumnos)
+  ) {
+    throw new Error("La API devolvió el resumen de asistencia del curso con formato no válido.");
+  }
+
+  return {
+    curso_id: value.curso_id,
+    total_sesiones: nonNegativeInteger(value.total_sesiones, "total de sesiones"),
+    promedio_grupo: value.promedio_grupo,
+    alumnos: value.alumnos.map(parseAlumnoResumenAsistencia),
   };
 }
 
@@ -101,6 +179,32 @@ export async function listSesionesCurso(cursoId: number): Promise<SesionClaseRes
     return response.data.data.map(parseSesionClase);
   } catch (error) {
     throw new Error(getError(error, "No se pudieron cargar las sesiones del curso"));
+  }
+}
+
+export async function getResumenAsistenciaCurso(
+  cursoId: number,
+  orden?: OrdenAsistenciaCurso,
+): Promise<ResumenAsistenciaCursoResource> {
+  try {
+    const response = await apiClient.get<unknown>(
+      `/cursos/${encodeURIComponent(cursoId)}/asistencia`,
+      {
+        headers: getHeaders(),
+        params: orden ? { orden } : undefined,
+      },
+    );
+
+    if (!isRecord(response.data) || !isRecord(response.data.data)) {
+      throw new Error("La API devolvió el resumen de asistencia del curso con formato no válido.");
+    }
+
+    const resumenResponse: ResumenAsistenciaCursoResponse = {
+      data: parseResumenAsistenciaCurso(response.data.data),
+    };
+    return resumenResponse.data;
+  } catch (error) {
+    throw new Error(getError(error, "No se pudo consultar el resumen de asistencia"));
   }
 }
 

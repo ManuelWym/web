@@ -57,3 +57,35 @@ export interface ActualizarSesionResponse {
   message: string;
   sesion: SesionClaseResource;
 }
+
+export type OrdenAsistenciaCurso = "nombre" | "porcentaje";
+
+export interface HistorialAsistenciaResource {
+  sesion_id: string;
+  fecha: string;
+  estado: EstadoAsistencia;
+  observacion: string | null;
+}
+
+export interface AlumnoResumenAsistenciaResource {
+  alumno_id: number;
+  numero_cuenta: string;
+  nombre: string;
+  presentes: number;
+  retardos: number;
+  ausencias: number;
+  justificadas: number;
+  porcentaje: number | null;
+  historial: HistorialAsistenciaResource[];
+}
+
+export interface ResumenAsistenciaCursoResource {
+  curso_id: number;
+  total_sesiones: number;
+  promedio_grupo: number | null;
+  alumnos: AlumnoResumenAsistenciaResource[];
+}
+
+export interface ResumenAsistenciaCursoResponse {
+  data: ResumenAsistenciaCursoResource;
+}
