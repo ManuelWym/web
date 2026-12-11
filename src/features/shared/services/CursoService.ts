@@ -1,5 +1,6 @@
 import type {
   Curso,
+  CursoAlumno,
   CursoAlumnosFilters,
   CursoAlumnosPage,
   CursoSeccion,
@@ -61,6 +62,19 @@ export async function listCursoAlumnos(
   } catch (error) {
     throw new Error(getCursoApiError(error, "No se pudieron cargar los alumnos del curso"));
   }
+}
+
+export async function listTodosCursoAlumnos(id: number): Promise<CursoAlumno[]> {
+  const firstPage = await listCursoAlumnos(id, { page: 1 });
+  if (firstPage.meta.last_page === 1) return firstPage.data;
+
+  const remainingPages = await Promise.all(
+    Array.from({ length: firstPage.meta.last_page - 1 }, (_, index) =>
+      listCursoAlumnos(id, { page: index + 2 }),
+    ),
+  );
+
+  return [...firstPage.data, ...remainingPages.flatMap((page) => page.data)];
 }
 
 export async function listCursoSecciones(id: number): Promise<CursoSeccion[]> {

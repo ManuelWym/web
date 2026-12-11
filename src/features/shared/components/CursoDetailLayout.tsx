@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { CursoDetailTabs, type CursoDetailTab } from "@/features/shared/components/CursoDetailTabs";
 import { CursoPageHeader } from "@/features/shared/components/CursoPageHeader";
 import { CursoPageLayout } from "@/features/shared/components/CursoPageLayout";
@@ -23,7 +23,10 @@ interface CursoDetailLayoutProps {
 }
 
 export function CursoDetailLayout({ backTo, backLabel, validId, query, getPanels }: CursoDetailLayoutProps) {
-  const [activeTab, setActiveTab] = useState("");
+  const location = useLocation();
+  const [activeTab, setActiveTab] = useState(
+    () => new URLSearchParams(location.search).get("tab") ?? "",
+  );
 
   const renderCurso = (curso: Curso) => {
     const panels = getPanels(curso);

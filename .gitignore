@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .env
 AGENT.md
+
+# Archivo creado por redirecciones "> nul" en Git Bash
+nul

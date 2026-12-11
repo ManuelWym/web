@@ -1,6 +1,7 @@
-import { BookOpen, Layers, Users } from "lucide-react";
+import { BookOpen, ClipboardCheck, Layers, Users } from "lucide-react";
 import { useParams } from "react-router";
 import { DocenteCursoContenidoPanel } from "@/features/docente/components/DocenteCursoContenidoPanel";
+import { DocenteSesionesTable } from "@/features/docente/components/DocenteSesionesTable";
 import { loadAccountProfile } from "@/features/auth/services/AccountProfileService";
 import { CursoAlumnosPanel } from "@/features/shared/components/CursoAlumnosPanel";
 import { CursoDetailLayout, type CursoDetailPanel } from "@/features/shared/components/CursoDetailLayout";
@@ -20,7 +21,10 @@ export function DocenteCursoDetail() {
   const getPanels = (curso: Curso): CursoDetailPanel[] => [
     { id: "informacion", label: "Información del curso", icon: BookOpen, content: <CursoInfoPanel curso={curso} /> },
     ...(isDocenteDelCurso(curso)
-      ? [{ id: "contenido", label: "Contenido de la materia", icon: Layers, content: <DocenteCursoContenidoPanel cursoId={curso.id} /> }]
+      ? [
+          { id: "contenido", label: "Contenido de la materia", icon: Layers, content: <DocenteCursoContenidoPanel cursoId={curso.id} /> },
+          { id: "asistencia", label: "Asistencia", icon: ClipboardCheck, content: <DocenteSesionesTable cursoId={curso.id} /> },
+        ]
       : []),
     { id: "participantes", label: "Participantes del curso", icon: Users, content: <CursoAlumnosPanel cursoId={curso.id} /> },
   ];
