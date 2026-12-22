@@ -1,3 +1,5 @@
+import type { Rubro } from "@/features/shared/types/Rubro";
+
 export type TareaEstado = "borrador" | "programada" | "publicada";
 
 export interface Tarea {
@@ -10,7 +12,10 @@ export interface Tarea {
   fecha_limite: string;
   acepta_tardias: boolean;
   estado: TareaEstado;
+  rubro?: Rubro | null;
 }
+
+export type TareaFiltro = "" | "proximas" | "vencidas";
 
 export interface TareaPayload {
   titulo: string;

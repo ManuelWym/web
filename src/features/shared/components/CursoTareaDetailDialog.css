@@ -1,0 +1,87 @@
+.course-tarea-detail-dialog {
+  width: min(calc(100vw - 2rem), 38rem);
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 24px 70px rgb(15 23 42 / 24%);
+  color: var(--foreground);
+}
+
+.course-tarea-detail-dialog::backdrop {
+  background: rgb(15 23 42 / 45%);
+  backdrop-filter: blur(2px);
+}
+
+.course-tarea-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.course-tarea-detail-header h2 {
+  margin-top: 0.35rem;
+  color: var(--uas-blue);
+  font-size: 1.25rem;
+}
+
+.course-tarea-detail-content {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.course-tarea-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.course-tarea-detail-grid div {
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+}
+
+.course-tarea-detail-grid dt {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.course-tarea-detail-grid dd {
+  margin-top: 0.35rem;
+  color: var(--uas-blue);
+  font-weight: 700;
+}
+
+.course-tarea-detail-content h3 {
+  margin-bottom: 0.5rem;
+  color: var(--uas-blue);
+  font-size: 1rem;
+}
+
+.course-tarea-instructions {
+  color: #475569;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.course-tarea-instructions-empty {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 620px) {
+  .course-tarea-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

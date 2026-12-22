@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ClipboardList, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { ClipboardList, Eye, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DocenteTareaDeleteDialog } from "@/features/docente/components/DocenteTareaDeleteDialog";
 import { DocenteTareaDialog } from "@/features/docente/components/DocenteTareaDialog";
@@ -8,8 +8,9 @@ import {
   useDocenteTareas,
 } from "@/features/docente/hooks/useDocenteTareas";
 import { CursoStatusMessage } from "@/features/shared/components/CursoStatusMessage";
+import { CursoTareaDetailDialog } from "@/features/shared/components/CursoTareaDetailDialog";
 import { useCursoRubros } from "@/features/shared/hooks/useCursoRubros";
-import type { Tarea } from "@/features/shared/types/Tarea";
+import type { Tarea, TareaFiltro } from "@/features/shared/types/Tarea";
 import "./DocenteTareasPanel.css";
 
 interface DocenteTareasPanelProps {
@@ -19,6 +20,7 @@ interface DocenteTareasPanelProps {
 type TareaDialogState =
   | { kind: "form"; tarea: Tarea | null }
   | { kind: "delete"; tarea: Tarea }
+  | { kind: "detail"; tareaId: number }
   | null;
 
 const dateFormatter = new Intl.DateTimeFormat("es-MX", {
@@ -27,7 +29,8 @@ const dateFormatter = new Intl.DateTimeFormat("es-MX", {
 });
 
 export function DocenteTareasPanel({ cursoId }: DocenteTareasPanelProps) {
-  const query = useDocenteTareas(cursoId);
+  const [filtro, setFiltro] = useState<TareaFiltro>("");
+  const query = useDocenteTareas(cursoId, filtro);
   const rubrosQuery = useCursoRubros(cursoId);
   const stateMutation = useDocenteTareaEstado(cursoId);
   const [dialog, setDialog] = useState<TareaDialogState>(null);
@@ -58,6 +61,18 @@ export function DocenteTareasPanel({ cursoId }: DocenteTareasPanelProps) {
             </h2>
             <p>Crea tareas como borrador y administra sus datos.</p>
           </div>
+
+          <label className="course-tareas-filter">
+            Mostrar
+            <select
+              value={filtro}
+              onChange={(event) => setFiltro(event.target.value as TareaFiltro)}
+            >
+              <option value="">Todas las tareas</option>
+              <option value="proximas">Próximas</option>
+              <option value="vencidas">Vencidas</option>
+            </select>
+          </label>
           <Button type="button" onClick={() => setDialog({ kind: "form", tarea: null })}>
             <Plus aria-hidden="true" /> Crear tarea
           </Button>
@@ -95,6 +110,15 @@ export function DocenteTareasPanel({ cursoId }: DocenteTareasPanelProps) {
                     </td>
                     <td>
                       <div className="course-tareas-row-actions">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Ver detalle de ${tarea.titulo}`}
+                          onClick={() => setDialog({ kind: "detail", tareaId: tarea.id })}
+                        >
+                          <Eye aria-hidden="true" />
+                        </Button>
                         {tarea.estado === "publicada" && (
                           <Button
                             type="button"
@@ -149,6 +173,13 @@ export function DocenteTareasPanel({ cursoId }: DocenteTareasPanelProps) {
         <DocenteTareaDeleteDialog
           cursoId={cursoId}
           tarea={dialog.tarea}
+          onClose={closeDialog}
+        />
+      )}
+      {dialog?.kind === "detail" && (
+        <CursoTareaDetailDialog
+          tareaId={dialog.tareaId}
+          rol="docente"
           onClose={closeDialog}
         />
       )}
