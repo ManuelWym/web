@@ -1,0 +1,134 @@
+.course-tareas {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--background);
+  box-shadow: 0 8px 24px rgb(8 33 84 / 6%);
+}
+
+.course-tareas-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.course-tareas-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.3rem 0;
+  color: var(--uas-blue);
+  font-size: 1.15rem;
+}
+
+.course-tareas-heading p {
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.course-tareas-table-wrap {
+  overflow-x: auto;
+  margin-top: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.course-tareas-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.course-tareas-table th,
+.course-tareas-table td {
+  padding: 0.8rem 0.875rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.course-tareas-table th {
+  color: #fff;
+  background: var(--uas-blue);
+  font-size: 0.75rem;
+}
+
+.course-tareas-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.course-tareas-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.course-tareas-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.course-tareas-status {
+  display: inline-flex;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.course-tareas-status.publicada {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.course-tareas-status.programada {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.course-tareas-empty {
+  color: #64748b;
+  text-align: center;
+}
+
+.course-tareas-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.course-tarea-blocked-note,
+.course-tarea-delete-hint {
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.course-tarea-checkbox {
+  display: flex !important;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.course-tarea-checkbox input {
+  width: auto;
+  min-height: auto;
+}
+
+@media (max-width: 620px) {
+  .course-tareas-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .course-tareas-heading button {
+    width: 100%;
+  }
+}

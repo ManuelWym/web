@@ -1,8 +1,9 @@
-import { BookOpen, ClipboardCheck, Layers, Scale, Users } from "lucide-react";
+import { BookOpen, ClipboardCheck, ClipboardList, Layers, Scale, Users } from "lucide-react";
 import { useParams } from "react-router";
 import { DocenteCursoContenidoPanel } from "@/features/docente/components/DocenteCursoContenidoPanel";
 import { DocenteRubrosPanel } from "@/features/docente/components/DocenteRubrosPanel";
 import { DocenteSesionesTable } from "@/features/docente/components/DocenteSesionesTable";
+import { DocenteTareasPanel } from "@/features/docente/components/DocenteTareasPanel";
 import { loadAccountProfile } from "@/features/auth/services/AccountProfileService";
 import { CursoAlumnosPanel } from "@/features/shared/components/CursoAlumnosPanel";
 import { CursoDetailLayout, type CursoDetailPanel } from "@/features/shared/components/CursoDetailLayout";
@@ -25,6 +26,7 @@ export function DocenteCursoDetail() {
       ? [
           { id: "contenido", label: "Contenido de la materia", icon: Layers, content: <DocenteCursoContenidoPanel cursoId={curso.id} /> },
           { id: "rubros", label: "Rubros de evaluación", icon: Scale, content: <DocenteRubrosPanel cursoId={curso.id} /> },
+          { id: "tareas", label: "Tareas", icon: ClipboardList, content: <DocenteTareasPanel cursoId={curso.id} /> },
           { id: "asistencia", label: "Asistencia", icon: ClipboardCheck, content: <DocenteSesionesTable cursoId={curso.id} /> },
         ]
       : []),
