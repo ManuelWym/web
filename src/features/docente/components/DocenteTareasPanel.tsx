@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { ClipboardList, Eye, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import {
+  ClipboardList,
+  Eye,
+  Pencil,
+  Plus,
+  Rocket,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DocenteTareaDeleteDialog } from "@/features/docente/components/DocenteTareaDeleteDialog";
 import { DocenteTareaDialog } from "@/features/docente/components/DocenteTareaDialog";
@@ -115,6 +123,7 @@ export function DocenteTareasPanel({ cursoId }: DocenteTareasPanelProps) {
                           variant="ghost"
                           size="icon"
                           aria-label={`Ver detalle de ${tarea.titulo}`}
+                          title="Ver detalle de la tarea"
                           onClick={() => setDialog({ kind: "detail", tareaId: tarea.id })}
                         >
                           <Eye aria-hidden="true" />
@@ -125,10 +134,34 @@ export function DocenteTareasPanel({ cursoId }: DocenteTareasPanelProps) {
                             variant="ghost"
                             size="icon"
                             aria-label={`Regresar ${tarea.titulo} a borrador`}
+                            title="Regresar la tarea a borrador"
                             disabled={stateMutation.isPending}
-                            onClick={() => stateMutation.mutate(tarea.id)}
+                            onClick={() =>
+                              stateMutation.mutate({
+                                tareaId: tarea.id,
+                                estado: "borrador",
+                              })
+                            }
                           >
                             <RotateCcw aria-hidden="true" />
+                          </Button>
+                        )}
+                        {tarea.estado !== "publicada" && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Publicar ${tarea.titulo}`}
+                            title="Publicar la tarea"
+                            disabled={stateMutation.isPending}
+                            onClick={() =>
+                              stateMutation.mutate({
+                                tareaId: tarea.id,
+                                estado: "publicada",
+                              })
+                            }
+                          >
+                            <Rocket aria-hidden="true" />
                           </Button>
                         )}
                         <Button
@@ -136,6 +169,7 @@ export function DocenteTareasPanel({ cursoId }: DocenteTareasPanelProps) {
                           variant="ghost"
                           size="icon"
                           aria-label={`Editar ${tarea.titulo}`}
+                          title="Editar la tarea"
                           onClick={() => setDialog({ kind: "form", tarea })}
                         >
                           <Pencil aria-hidden="true" />
@@ -145,6 +179,7 @@ export function DocenteTareasPanel({ cursoId }: DocenteTareasPanelProps) {
                           variant="ghost"
                           size="icon"
                           aria-label={`Eliminar ${tarea.titulo}`}
+                          title="Eliminar la tarea"
                           onClick={() => setDialog({ kind: "delete", tarea })}
                         >
                           <Trash2 aria-hidden="true" />

@@ -47,7 +47,10 @@ export function DocenteTareaDeleteDialog({
     setError("");
     setBlockedMessage("");
     try {
-      await stateMutation.mutateAsync(tarea.id);
+      await stateMutation.mutateAsync({
+        tareaId: tarea.id,
+        estado: "borrador",
+      });
       onClose();
     } catch (stateError) {
       setError(getErrorMessage(stateError, "No se pudo regresar la tarea a borrador."));

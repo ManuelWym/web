@@ -2,7 +2,11 @@ import axios from "axios";
 import type { Tarea, TareaEstado, TareaPayload } from "@/features/shared/types/Tarea";
 import { parseTarea } from "@/features/shared/services/TareaService";
 import { isRecord } from "@/features/shared/utils/CursoParsers";
-import { getCursoApiError, getCursoAuthHeaders } from "@/features/shared/utils/CursoApiUtils";
+import {
+  getCursoApiError,
+  getCursoApiErrorMessages,
+  getCursoAuthHeaders,
+} from "@/features/shared/utils/CursoApiUtils";
 import { apiClient } from "@/services/ApiClient";
 
 export class TareaDeleteBlockedError extends Error {
@@ -57,7 +61,12 @@ export async function updateCursoTareaEstado(
     );
     return parseTareaResponse(response.data);
   } catch (error) {
-    throw new Error(getCursoApiError(error, "No se pudo cambiar el estado de la tarea"));
+    throw new Error(
+      getCursoApiErrorMessages(
+        error,
+        "No se pudo cambiar el estado de la tarea",
+      ).join(" "),
+    );
   }
 }
 

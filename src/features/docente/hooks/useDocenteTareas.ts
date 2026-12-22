@@ -8,7 +8,7 @@ import {
 } from "@/features/docente/services/DocenteTareaService";
 import { useCursoTareas } from "@/features/shared/hooks/useCursoTareas";
 import type { Tarea, TareaFiltro, TareaPayload } from "@/features/shared/types/Tarea";
-import { getErrorMessage } from "@/features/shared/utils/CursoApiUtils";
+import { getCursoApiErrorMessages } from "@/features/shared/utils/CursoApiUtils";
 
 export function useDocenteTareas(cursoId: number, filtro: TareaFiltro) {
   return useCursoTareas(cursoId, filtro, "docente");
@@ -16,9 +16,14 @@ export function useDocenteTareas(cursoId: number, filtro: TareaFiltro) {
 
 function useInvalidateTareas(cursoId: number) {
   const queryClient = useQueryClient();
-  return () => void queryClient.invalidateQueries({
-    queryKey: ["curso-tareas", "docente", cursoId],
-  });
+  return () => {
+    void queryClient.invalidateQueries({
+      queryKey: ["curso-tareas", "docente", cursoId],
+    });
+    void queryClient.invalidateQueries({
+      queryKey: ["curso-tareas", "alumno", cursoId],
+    });
+  };
 }
 
 type SaveTareaVariables =
@@ -51,12 +56,27 @@ export function useDocenteTareaDelete(cursoId: number) {
 export function useDocenteTareaEstado(cursoId: number) {
   const invalidate = useInvalidateTareas(cursoId);
   return useMutation({
-    mutationFn: (tareaId: number) => updateCursoTareaEstado(tareaId, "borrador"),
-    onSuccess: () => {
-      toast.success("Tarea regresada a borrador.");
+    mutationFn: ({
+      tareaId,
+      estado,
+    }: {
+      tareaId: number;
+      estado: "borrador" | "publicada";
+    }) => updateCursoTareaEstado(tareaId, estado),
+    onSuccess: (_saved, { estado }) => {
+      toast.success(
+        estado === "publicada"
+          ? "Tarea publicada."
+          : "Tarea regresada a borrador.",
+      );
       invalidate();
     },
     onError: (error) =>
-      toast.error(getErrorMessage(error, "No se pudo regresar la tarea a borrador.")),
+      toast.error(
+        getCursoApiErrorMessages(
+          error,
+          "No se pudo cambiar el estado de la tarea.",
+        ).join(" "),
+      ),
   });
 }
