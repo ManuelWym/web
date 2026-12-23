@@ -87,6 +87,9 @@ export function AlumnoEntregaPanel({ tarea }: AlumnoEntregaPanelProps) {
         formData,
         exists: entrega !== null,
       });
+      setArchivos([]);
+      setEliminar(new Set());
+      event.currentTarget.reset();
     } catch (saveError) {
       setError(
         getCursoApiErrorMessages(
@@ -169,6 +172,7 @@ export function AlumnoEntregaPanel({ tarea }: AlumnoEntregaPanelProps) {
               maxLength={100000}
               disabled={calificada}
               name="texto"
+              key={entrega?.texto ?? ""}
               defaultValue={entrega?.texto ?? ""}
               onChange={() => setError("")}
               placeholder="Escribe tu respuesta o explicación."

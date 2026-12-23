@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ExternalLink, FileText, Link as LinkIcon } from "lucide-react";
+import { Link } from "react-router";
 import type { CursoMaterial } from "@/features/shared/types/Curso";
 import { getEditorText, isHttpUrl } from "@/features/shared/utils/CursoTextUtils";
 import "./CursoMaterialItem.css";
@@ -9,9 +10,15 @@ interface CursoMaterialItemProps {
   /** Muestra la etiqueta de borrador o publicado. */
   showEstado?: boolean;
   actions?: ReactNode;
+  detailHref?: string;
 }
 
-export function CursoMaterialItem({ material, showEstado = false, actions }: CursoMaterialItemProps) {
+export function CursoMaterialItem({
+  material,
+  showEstado = false,
+  actions,
+  detailHref,
+}: CursoMaterialItemProps) {
   return (
     <li className="course-material-item">
       <div className="course-material-icon" aria-hidden="true">
@@ -19,7 +26,11 @@ export function CursoMaterialItem({ material, showEstado = false, actions }: Cur
       </div>
       <div className="course-material-details">
         <div className="course-material-title">
-          <strong>{material.titulo}</strong>
+          {detailHref ? (
+            <Link to={detailHref}><strong>{material.titulo}</strong></Link>
+          ) : (
+            <strong>{material.titulo}</strong>
+          )}
           {showEstado && (
             <span className={`course-material-status ${material.estado}`}>{material.estado}</span>
           )}

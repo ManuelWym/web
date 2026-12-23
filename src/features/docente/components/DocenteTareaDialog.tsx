@@ -7,11 +7,13 @@ import { CursoStatusMessage } from "@/features/shared/components/CursoStatusMess
 import { useCursoRubros } from "@/features/shared/hooks/useCursoRubros";
 import type { Tarea } from "@/features/shared/types/Tarea";
 import { getErrorMessage } from "@/features/shared/utils/CursoApiUtils";
+import "./DocenteTareasPanel.css";
 
 interface DocenteTareaDialogProps {
   cursoId: number;
   tarea: Tarea | null;
   onClose: () => void;
+  onSaved?: (tarea: Tarea) => void;
 }
 
 function toDateTimeLocal(value: string): string {
@@ -24,6 +26,7 @@ export function DocenteTareaDialog({
   cursoId,
   tarea,
   onClose,
+  onSaved,
 }: DocenteTareaDialogProps) {
   const saveMutation = useDocenteTareaSave(cursoId);
   const rubrosQuery = useCursoRubros(cursoId);
@@ -75,7 +78,7 @@ export function DocenteTareaDialog({
 
     setError("");
     try {
-      await saveMutation.mutateAsync({
+      const saved = await saveMutation.mutateAsync({
         tarea,
         payload: {
           titulo: tituloNormalizado,
@@ -86,6 +89,7 @@ export function DocenteTareaDialog({
           acepta_tardias: aceptaTardias,
         },
       });
+      onSaved?.(saved);
       onClose();
     } catch (saveError) {
       setError(getErrorMessage(saveError, "No se pudo guardar la tarea."));

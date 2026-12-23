@@ -6,6 +6,7 @@ import { DocenteMaterialActions } from "@/features/docente/components/DocenteMat
 import { DocenteMaterialDeleteDialog } from "@/features/docente/components/DocenteMaterialDeleteDialog";
 import { DocenteMaterialDialog } from "@/features/docente/components/DocenteMaterialDialog";
 import { DocenteMaterialMoveDialog } from "@/features/docente/components/DocenteMaterialMoveDialog";
+import { DocenteTareasEnSeccion } from "@/features/docente/components/DocenteTareasEnSeccion";
 import { useDocenteMaterialEstado, useDocenteSeccionEstado } from "@/features/docente/hooks/useDocenteMateriales";
 import { CursoMaterialesBlock } from "@/features/shared/components/CursoMaterialesBlock";
 import { CursoMaterialItem } from "@/features/shared/components/CursoMaterialItem";
@@ -16,6 +17,10 @@ interface DocenteMaterialesPanelProps {
   cursoId: number;
   seccion: CursoSeccion;
   secciones: CursoSeccion[];
+  tareaIds: number[];
+  onCreateTask: () => void;
+  onAssignTask: () => void;
+  onSavedTask: (tarea: import("@/features/shared/types/Tarea").Tarea) => void;
 }
 
 type MaterialDialogState =
@@ -25,7 +30,15 @@ type MaterialDialogState =
   | { kind: "eliminar"; material: CursoMaterial }
   | null;
 
-export function DocenteMaterialesPanel({ cursoId, seccion, secciones }: DocenteMaterialesPanelProps) {
+export function DocenteMaterialesPanel({
+  cursoId,
+  seccion,
+  secciones,
+  tareaIds,
+  onCreateTask,
+  onAssignTask,
+  onSavedTask,
+}: DocenteMaterialesPanelProps) {
   const [dialog, setDialog] = useState<MaterialDialogState>(null);
   const { toggle, busyId } = useDocenteMaterialEstado(cursoId);
   const { setEstado, busyEstado } = useDocenteSeccionEstado(cursoId);
@@ -63,12 +76,34 @@ export function DocenteMaterialesPanel({ cursoId, seccion, secciones }: DocenteM
       <Button type="button" variant="outline" onClick={() => setDialog({ kind: "archivo", material: null })}>
         <Upload aria-hidden="true" /> Subir archivo
       </Button>
+      <Button type="button" variant="outline" onClick={onAssignTask}>
+        <Plus aria-hidden="true" /> Asignar tarea
+      </Button>
+      <Button type="button" variant="outline" onClick={onCreateTask}>
+        <Plus aria-hidden="true" /> Crear tarea
+      </Button>
     </>
   );
 
   return (
     <>
-      <CursoMaterialesBlock seccion={seccion} count={materiales.length} actions={headerActions}>
+      <CursoMaterialesBlock
+        seccion={seccion}
+        count={materiales.length}
+        extraCount={tareaIds.length}
+        actions={headerActions}
+        extraChildren={
+          <DocenteTareasEnSeccion
+            cursoId={cursoId}
+            seccionId={seccion.id}
+            tareaIds={tareaIds}
+            compact
+            onCreate={onCreateTask}
+            onAssign={onAssignTask}
+            onSaved={onSavedTask}
+          />
+        }
+      >
         {materiales.map((material) => (
           <CursoMaterialItem
             key={material.id}

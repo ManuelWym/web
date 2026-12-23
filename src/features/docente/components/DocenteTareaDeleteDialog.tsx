@@ -15,12 +15,14 @@ interface DocenteTareaDeleteDialogProps {
   cursoId: number;
   tarea: Tarea;
   onClose: () => void;
+  onDeleted?: () => void;
 }
 
 export function DocenteTareaDeleteDialog({
   cursoId,
   tarea,
   onClose,
+  onDeleted,
 }: DocenteTareaDeleteDialogProps) {
   const deleteMutation = useDocenteTareaDelete(cursoId);
   const stateMutation = useDocenteTareaEstado(cursoId);
@@ -33,6 +35,7 @@ export function DocenteTareaDeleteDialog({
     setBlockedMessage("");
     try {
       await deleteMutation.mutateAsync(tarea.id);
+      onDeleted?.();
       onClose();
     } catch (deleteError) {
       if (deleteError instanceof TareaDeleteBlockedError) {

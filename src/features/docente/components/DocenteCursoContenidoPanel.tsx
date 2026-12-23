@@ -2,12 +2,16 @@ import { useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DocenteMaterialesPanel } from "@/features/docente/components/DocenteMaterialesPanel";
+import { DocenteAsignarTareaDialog } from "@/features/docente/components/DocenteAsignarTareaDialog";
 import { DocenteSeccionDeleteDialog } from "@/features/docente/components/DocenteSeccionDeleteDialog";
 import { DocenteSeccionDialog } from "@/features/docente/components/DocenteSeccionDialog";
+import { DocenteTareaDialog } from "@/features/docente/components/DocenteTareaDialog";
 import { useDocenteSeccionReorder } from "@/features/docente/hooks/useDocenteSecciones";
 import { CursoContenidoSection } from "@/features/shared/components/CursoContenidoSection";
 import { CursoSeccionCard, CursoSeccionList } from "@/features/shared/components/CursoSeccionCard";
 import { useCursoSecciones } from "@/features/shared/hooks/useCursoSecciones";
+import { useTareaSeccionStore } from "@/features/shared/hooks/useTareaSeccionStore";
+import { asignarTareaASeccion } from "@/features/shared/services/TareaSeccionStore";
 import type { CursoSeccion } from "@/features/shared/types/Curso";
 
 interface DocenteCursoContenidoPanelProps {
@@ -19,13 +23,20 @@ type SeccionDialogState =
   | { kind: "eliminar"; seccion: CursoSeccion }
   | null;
 
+type TareaDialogState =
+  | { kind: "create"; seccionId: string }
+  | { kind: "assign"; seccionId: string }
+  | null;
+
 /** Gestión del contenido: solo el docente asignado al curso. */
 export function DocenteCursoContenidoPanel({ cursoId }: DocenteCursoContenidoPanelProps) {
   const query = useCursoSecciones(cursoId);
   const reorderMutation = useDocenteSeccionReorder(cursoId);
   const [dialog, setDialog] = useState<SeccionDialogState>(null);
+  const [tareaDialog, setTareaDialog] = useState<TareaDialogState>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const secciones = query.data ?? [];
+  const tareaSecciones = useTareaSeccionStore(cursoId);
   const canDrag = !reorderMutation.isPending;
 
   const drop = (targetId: string) => {
@@ -102,7 +113,17 @@ export function DocenteCursoContenidoPanel({ cursoId }: DocenteCursoContenidoPan
                 </>
               )}
             >
-              <DocenteMaterialesPanel cursoId={cursoId} seccion={seccion} secciones={secciones} />
+              <DocenteMaterialesPanel
+                cursoId={cursoId}
+                seccion={seccion}
+                secciones={secciones}
+                tareaIds={tareaSecciones[seccion.id] ?? []}
+                onCreateTask={() => setTareaDialog({ kind: "create", seccionId: seccion.id })}
+                onAssignTask={() => setTareaDialog({ kind: "assign", seccionId: seccion.id })}
+                onSavedTask={(tarea) =>
+                  asignarTareaASeccion(cursoId, seccion.id, tarea.id)
+                }
+              />
             </CursoSeccionCard>
           ))}
         </CursoSeccionList>
@@ -113,6 +134,26 @@ export function DocenteCursoContenidoPanel({ cursoId }: DocenteCursoContenidoPan
       )}
       {dialog?.kind === "eliminar" && (
         <DocenteSeccionDeleteDialog cursoId={cursoId} seccion={dialog.seccion} onClose={() => setDialog(null)} />
+      )}
+      {tareaDialog?.kind === "create" && (
+        <DocenteTareaDialog
+          cursoId={cursoId}
+          tarea={null}
+          onClose={() => setTareaDialog(null)}
+          onSaved={(tarea) =>
+            asignarTareaASeccion(cursoId, tareaDialog.seccionId, tarea.id)
+          }
+        />
+      )}
+      {tareaDialog?.kind === "assign" && (
+        <DocenteAsignarTareaDialog
+          cursoId={cursoId}
+          assignedTaskIds={tareaSecciones[tareaDialog.seccionId] ?? []}
+          onAssign={(tareaId) =>
+            asignarTareaASeccion(cursoId, tareaDialog.seccionId, tareaId)
+          }
+          onClose={() => setTareaDialog(null)}
+        />
       )}
     </>
   );
