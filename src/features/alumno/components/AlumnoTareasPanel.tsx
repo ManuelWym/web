@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ClipboardList, Eye } from "lucide-react";
+import { Link, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { CursoStatusMessage } from "@/features/shared/components/CursoStatusMessage";
-import { CursoTareaDetailDialog } from "@/features/shared/components/CursoTareaDetailDialog";
 import { useCursoTareas } from "@/features/shared/hooks/useCursoTareas";
 import type { TareaFiltro } from "@/features/shared/types/Tarea";
 import "@/features/docente/components/DocenteTareasPanel.css";
@@ -16,9 +16,21 @@ const dateFormatter = new Intl.DateTimeFormat("es-MX", {
   timeStyle: "short",
 });
 
+function getEstadoLabel(tarea: {
+  fecha_limite: string;
+  mi_estado?: "pendiente" | "entregada" | "tardia" | "calificada" | null;
+}, ahora: number): string {
+  if (tarea.mi_estado === "entregada") return "Entregado";
+  if (tarea.mi_estado === "tardia") return "Entregado con retardo";
+  if (tarea.mi_estado === "calificada") return "Calificada";
+  if (new Date(tarea.fecha_limite).getTime() < ahora) return "No entregado";
+  return "Pendiente";
+}
+
 export function AlumnoTareasPanel({ cursoId }: AlumnoTareasPanelProps) {
   const [filtro, setFiltro] = useState<TareaFiltro>("");
-  const [tareaId, setTareaId] = useState<number | null>(null);
+  const [ahora] = useState(() => Date.now());
+  const navigate = useNavigate();
   const query = useCursoTareas(cursoId, filtro, "alumno");
 
   if (query.isPending) {
@@ -67,32 +79,45 @@ export function AlumnoTareasPanel({ cursoId }: AlumnoTareasPanelProps) {
                 <th>Rubro</th>
                 <th>Puntaje</th>
                 <th>Fecha límite</th>
+                <th>Mi estado</th>
                 <th><span className="course-tareas-visually-hidden">Detalle</span></th>
               </tr>
             </thead>
             <tbody>
               {tareas.map((tarea) => (
                 <tr key={tarea.id}>
-                  <td>{tarea.titulo}</td>
+                  <td>
+                    <Link to={`/alumno/tareas/${tarea.id}`}>
+                      {tarea.titulo}
+                    </Link>
+                  </td>
                   <td>{tarea.rubro?.nombre ?? `Rubro ${tarea.rubro_id}`}</td>
                   <td>{tarea.puntaje_maximo}</td>
                   <td>{dateFormatter.format(new Date(tarea.fecha_limite))}</td>
                   <td>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Ver detalle de ${tarea.titulo}`}
-                      onClick={() => setTareaId(tarea.id)}
-                    >
-                      <Eye aria-hidden="true" />
-                    </Button>
+                    <span className={`course-tareas-status ${tarea.mi_estado ?? "pendiente"}`}>
+                      {getEstadoLabel(tarea, ahora)}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="course-tareas-row-actions">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Ver detalle de ${tarea.titulo}`}
+                        title="Ver detalle de la tarea"
+                        onClick={() => navigate(`/alumno/tareas/${tarea.id}`)}
+                      >
+                        <Eye aria-hidden="true" />
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}
               {tareas.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="course-tareas-empty">
+                  <td colSpan={6} className="course-tareas-empty">
                     No hay tareas publicadas para este filtro.
                   </td>
                 </tr>
@@ -102,13 +127,6 @@ export function AlumnoTareasPanel({ cursoId }: AlumnoTareasPanelProps) {
         </div>
       </section>
 
-      {tareaId !== null && (
-        <CursoTareaDetailDialog
-          tareaId={tareaId}
-          rol="alumno"
-          onClose={() => setTareaId(null)}
-        />
-      )}
     </>
   );
 }

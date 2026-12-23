@@ -1,0 +1,172 @@
+.alumno-entrega-panel {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(8 33 84 / 6%);
+}
+
+.alumno-entrega-heading {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.alumno-entrega-heading h2 {
+  margin-top: 0.35rem;
+  color: var(--uas-blue);
+  font-size: 1.25rem;
+}
+
+.alumno-entrega-form {
+  display: grid;
+  gap: 1rem;
+  padding-top: 1.25rem;
+}
+
+.alumno-entrega-form label,
+.alumno-entrega-files {
+  display: grid;
+  gap: 0.4rem;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.alumno-entrega-form textarea,
+.alumno-entrega-form input[type="file"] {
+  width: 100%;
+  border: 1px solid #dbe3f0;
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 400;
+}
+
+.alumno-entrega-form textarea {
+  resize: vertical;
+  padding: 0.65rem;
+}
+
+.alumno-entrega-form input[type="file"] {
+  padding: 0.5rem;
+}
+
+.alumno-entrega-form label small,
+.alumno-entrega-files > small {
+  color: #94a3b8;
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+
+.alumno-entrega-note {
+  padding: 0.75rem;
+  border-radius: var(--radius-md);
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.alumno-entrega-summary {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.85rem;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius-md);
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 0.82rem;
+}
+
+.alumno-entrega-summary p {
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.alumno-entrega-summary ul {
+  display: grid;
+  gap: 0.35rem;
+  list-style: none;
+}
+
+.alumno-entrega-summary li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.alumno-entrega-files {
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.alumno-entrega-files label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-weight: 400;
+}
+
+.alumno-entrega-files label span {
+  display: grid;
+}
+
+.alumno-entrega-files label small {
+  color: #94a3b8;
+}
+
+.alumno-entrega-new-files {
+  display: grid;
+  gap: 0.35rem;
+  list-style: none;
+  color: #475569;
+  font-size: 0.82rem;
+}
+
+.alumno-entrega-new-files li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.alumno-entrega-actions,
+.alumno-entrega-actions > div,
+.alumno-entrega-confirm > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.alumno-entrega-actions > div {
+  justify-content: flex-end;
+}
+
+.alumno-entrega-confirm {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.82rem;
+}
+
+.alumno-entrega-confirm > div {
+  justify-content: flex-end;
+}
+
+@media (max-width: 620px) {
+  .alumno-entrega-actions,
+  .alumno-entrega-actions > div {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .alumno-entrega-actions button {
+    width: 100%;
+  }
+}

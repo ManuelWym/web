@@ -1,0 +1,95 @@
+.alumno-tarea-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.alumno-tarea-detail-main {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.alumno-tarea-detail-section,
+.alumno-tarea-detail-side {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(8 33 84 / 6%);
+}
+
+.alumno-tarea-detail-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+  color: var(--uas-blue);
+  font-size: 1.05rem;
+}
+
+.alumno-tarea-detail-section p {
+  color: #475569;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.alumno-tarea-detail-empty {
+  color: #64748b !important;
+}
+
+.alumno-tarea-material-list {
+  display: grid;
+  gap: 0.55rem;
+  list-style: none;
+}
+
+.alumno-tarea-material-list li,
+.alumno-tarea-material-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--uas-blue);
+  font-size: 0.85rem;
+}
+
+.alumno-tarea-detail-side {
+  align-self: start;
+}
+
+.alumno-tarea-detail-side dl {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.alumno-tarea-detail-side dl div {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.alumno-tarea-detail-side dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.alumno-tarea-detail-side dd {
+  margin-top: 0.35rem;
+  color: var(--uas-blue);
+  font-weight: 700;
+}
+
+.alumno-tarea-detail-side p {
+  margin-top: 0.85rem;
+  color: #475569;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 800px) {
+  .alumno-tarea-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

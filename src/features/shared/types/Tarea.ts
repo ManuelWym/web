@@ -1,6 +1,13 @@
 import type { Rubro } from "@/features/shared/types/Rubro";
 
 export type TareaEstado = "borrador" | "programada" | "publicada";
+export type TareaMiEstado = "pendiente" | "entregada" | "tardia" | "calificada";
+
+export interface TareaArchivoApoyo {
+  id: number;
+  nombre_original: string;
+  url?: string | null;
+}
 
 export interface Tarea {
   id: number;
@@ -13,6 +20,8 @@ export interface Tarea {
   acepta_tardias: boolean;
   estado: TareaEstado;
   rubro?: Rubro | null;
+  mi_estado?: TareaMiEstado | null;
+  archivos_apoyo?: TareaArchivoApoyo[];
 }
 
 export type TareaFiltro = "" | "proximas" | "vencidas";

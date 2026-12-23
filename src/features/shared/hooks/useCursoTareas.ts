@@ -19,10 +19,12 @@ export function useCursoTareas(
   cursoId: number,
   filtro: TareaFiltro,
   rol: CursoTareasRol,
+  enabled = true,
 ) {
   return useQuery({
     queryKey: cursoTareasQueryKey(cursoId, filtro, rol),
     queryFn: () => listCursoTareas(cursoId, filtro),
+    enabled,
   });
 }
 

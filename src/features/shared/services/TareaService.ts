@@ -1,4 +1,8 @@
-import type { Tarea, TareaFiltro } from "@/features/shared/types/Tarea";
+import type {
+  Tarea,
+  TareaArchivoApoyo,
+  TareaFiltro,
+} from "@/features/shared/types/Tarea";
 import { parseRubro } from "@/features/shared/services/RubroService";
 import { isRecord } from "@/features/shared/utils/CursoParsers";
 import { getCursoApiError, getCursoAuthHeaders } from "@/features/shared/utils/CursoApiUtils";
@@ -16,7 +20,23 @@ function parseNumber(value: unknown, field: string): number {
   if (!Number.isFinite(number) || number <= 0) {
     throw new Error(`La API devolvió un ${field} no válido.`);
   }
+
   return number;
+}
+
+function parseArchivoApoyo(value: unknown): TareaArchivoApoyo {
+  if (
+    !isRecord(value) ||
+    typeof value.nombre_original !== "string" ||
+    (value.url !== undefined && value.url !== null && typeof value.url !== "string")
+  ) {
+    throw new Error("La API devolvió un archivo de apoyo no válido.");
+  }
+  return {
+    id: positive(value.id, "ID de archivo de apoyo"),
+    nombre_original: value.nombre_original,
+    url: typeof value.url === "string" ? value.url : null,
+  };
 }
 
 export function parseTarea(value: unknown): Tarea {
@@ -44,6 +64,16 @@ export function parseTarea(value: unknown): Tarea {
     fecha_limite: value.fecha_limite,
     acepta_tardias: value.acepta_tardias,
     estado: value.estado,
+    archivos_apoyo: Array.isArray(value.archivos_apoyo)
+      ? value.archivos_apoyo.map(parseArchivoApoyo)
+      : [],
+    mi_estado:
+      value.mi_estado === "pendiente" ||
+      value.mi_estado === "entregada" ||
+      value.mi_estado === "tardia" ||
+      value.mi_estado === "calificada"
+        ? value.mi_estado
+        : null,
     rubro:
       value.rubro && isRecord(value.rubro)
         ? parseRubro(value.rubro)
