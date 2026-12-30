@@ -105,6 +105,7 @@ export function AlumnoEntregaPanel({ tarea }: AlumnoEntregaPanelProps) {
     setError("");
     try {
       await deleteMutation.mutateAsync();
+      setConfirmRetirar(false);
     } catch (deleteError) {
       setError(
         getCursoApiErrorMessages(
