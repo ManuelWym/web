@@ -54,9 +54,10 @@ export function AlumnoEntregaPanel({ tarea }: AlumnoEntregaPanelProps) {
 
   const submit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
     setError("");
     const texto = (
-      event.currentTarget.elements.namedItem("texto") as HTMLTextAreaElement
+      form.elements.namedItem("texto") as HTMLTextAreaElement
     ).value;
 
     if (!texto.trim() && existingCount + archivos.length === 0) {
@@ -89,7 +90,7 @@ export function AlumnoEntregaPanel({ tarea }: AlumnoEntregaPanelProps) {
       });
       setArchivos([]);
       setEliminar(new Set());
-      event.currentTarget.reset();
+      form.reset();
     } catch (saveError) {
       setError(
         getCursoApiErrorMessages(
