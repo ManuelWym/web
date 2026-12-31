@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Download, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Link, useParams } from "react-router";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DocenteCalificarEntregaForm } from "@/features/docente/components/DocenteCalificarEntregaForm";
 import { useDocenteEntrega } from "@/features/docente/hooks/useDocenteEntrega";
 import { useDocenteTareaEntregas } from "@/features/docente/hooks/useDocenteTareaEntregas";
 import { downloadDocenteEntregaArchivo } from "@/features/docente/services/DocenteEntregaService";
@@ -53,6 +54,8 @@ export function DocenteEntregaDetailPage() {
   const entregas = (entregasQuery.data?.data.alumnos ?? [])
     .filter((alumno) => alumno.entrega_id !== null);
   const entregaIndex = entregas.findIndex((alumno) => alumno.entrega_id === entregaId);
+  const calificacion =
+    entregas.find((alumno) => alumno.entrega_id === entregaId)?.calificacion ?? null;
   const anterior = entregaIndex > 0 ? entregas[entregaIndex - 1] : null;
   const siguiente =
     entregaIndex >= 0 && entregaIndex < entregas.length - 1
@@ -170,6 +173,14 @@ export function DocenteEntregaDetailPage() {
                 </p>
               )}
             </section>
+            <DocenteCalificarEntregaForm
+              key={calificacion
+                ? `${entrega.actividad_id}-${entrega.alumno_id}-${calificacion.id}-${calificacion.puntaje}-${calificacion.comentarios ?? ""}`
+                : `${entrega.actividad_id}-${entrega.alumno_id}-sin-calificacion`}
+              actividadId={entrega.actividad_id}
+              alumnoId={entrega.alumno_id}
+              calificacion={calificacion}
+            />
           </div>
 
           {entregasQuery.error && (

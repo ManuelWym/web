@@ -3,6 +3,8 @@ import type { Tarea, TareaEstado, TareaPayload } from "@/features/shared/types/T
 import type {
   DocenteTareaAlumnoEntregaResource,
   DocenteTareaCalificacionResource,
+  DocenteTareaCalificacionPayload,
+  DocenteTareaCalificacionResponse,
   DocenteTareaEntregasData,
   DocenteTareaEntregasFiltros,
   DocenteTareaEntregasResponse,
@@ -156,6 +158,51 @@ export async function listDocenteTareaEntregas(
     };
   } catch (error) {
     throw new Error(getCursoApiError(error, "No se pudieron cargar las entregas de la tarea"));
+  }
+}
+
+export async function saveDocenteTareaCalificacion(
+  actividadId: number,
+  alumnoId: number,
+  payload: DocenteTareaCalificacionPayload,
+): Promise<DocenteTareaCalificacionResponse> {
+  if (!Number.isSafeInteger(actividadId) || actividadId < 1) {
+    throw new Error("El identificador de la actividad no es válido.");
+  }
+  if (!Number.isSafeInteger(alumnoId) || alumnoId < 1) {
+    throw new Error("El identificador del alumno no es válido.");
+  }
+  if (!Number.isFinite(payload.puntaje) || payload.puntaje < 0) {
+    throw new Error("El puntaje debe ser un número mayor o igual a cero.");
+  }
+  if (payload.comentarios != null && typeof payload.comentarios !== "string") {
+    throw new Error("Los comentarios deben ser texto.");
+  }
+
+  try {
+    const response = await apiClient.put<unknown>(
+      `/actividades/${encodeURIComponent(actividadId)}/calificaciones/${encodeURIComponent(alumnoId)}`,
+      payload,
+      { headers: getCursoAuthHeaders() },
+    );
+    if (
+      !isRecord(response.data) ||
+      typeof response.data.message !== "string" ||
+      !("calificacion" in response.data)
+    ) {
+      throw new Error("La API devolvió la calificación con formato no válido.");
+    }
+
+    const calificacion = parseTareaCalificacion(response.data.calificacion);
+    if (!calificacion) {
+      throw new Error("La API devolvió la calificación con formato no válido.");
+    }
+    return {
+      message: response.data.message,
+      calificacion,
+    };
+  } catch (error) {
+    throw new Error(getCursoApiError(error, "No se pudo guardar la calificación"));
   }
 }
 

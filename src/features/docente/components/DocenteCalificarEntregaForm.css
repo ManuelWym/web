@@ -1,0 +1,106 @@
+.docente-calificar-entrega {
+  grid-column: 1 / -1;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(8 33 84 / 6%);
+}
+
+.docente-calificar-entrega h2 {
+  margin-bottom: 1rem;
+  color: var(--uas-blue);
+  font-size: 1.05rem;
+}
+
+.docente-calificar-entrega form {
+  display: grid;
+  gap: 1rem;
+}
+
+.docente-calificar-puntajes {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.docente-calificar-puntajes legend {
+  margin-bottom: 0.55rem;
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.docente-calificar-puntajes-options {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(2.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.docente-calificar-puntajes-options label {
+  position: relative;
+  display: grid;
+  min-height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--uas-blue);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.docente-calificar-puntajes-options label.selected {
+  border-color: var(--uas-blue);
+  background: var(--uas-blue);
+  color: #fff;
+}
+
+.docente-calificar-puntajes-options label:focus-within {
+  outline: 3px solid color-mix(in srgb, var(--uas-blue), transparent 70%);
+  outline-offset: 2px;
+}
+
+.docente-calificar-puntajes-options input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.docente-calificar-comentario {
+  display: grid;
+  gap: 0.4rem;
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.docente-calificar-comentario textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.docente-calificar-comentario textarea:focus-visible {
+  border-color: var(--uas-blue);
+  outline: 3px solid color-mix(in srgb, var(--uas-blue), transparent 82%);
+}
+
+.docente-calificar-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .docente-calificar-puntajes-options {
+    grid-template-columns: repeat(5, minmax(2.5rem, 1fr));
+  }
+}

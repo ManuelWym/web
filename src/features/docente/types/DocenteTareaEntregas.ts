@@ -17,6 +17,16 @@ export interface DocenteTareaCalificacionResource {
   publicada_en: string | null;
 }
 
+export interface DocenteTareaCalificacionPayload {
+  puntaje: number;
+  comentarios?: string | null;
+}
+
+export interface DocenteTareaCalificacionResponse {
+  message: string;
+  calificacion: DocenteTareaCalificacionResource;
+}
+
 export interface DocenteTareaAlumnoEntregaResource {
   alumno_id: number;
   numero_cuenta: string;
