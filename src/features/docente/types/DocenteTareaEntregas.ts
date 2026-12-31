@@ -27,6 +27,17 @@ export interface DocenteTareaCalificacionResponse {
   calificacion: DocenteTareaCalificacionResource;
 }
 
+export type DocenteTareaCalificacionEstado = "borrador" | "publicada";
+
+export interface DocenteTareaCalificacionEstadoPayload {
+  estado: DocenteTareaCalificacionEstado;
+}
+
+export interface DocenteTareaCalificacionEstadoResponse {
+  message: string;
+  calificacion: DocenteTareaCalificacionResource;
+}
+
 export interface DocenteTareaCalificacionesPublicacionResponse {
   message: string;
   publicadas: number;

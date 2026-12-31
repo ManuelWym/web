@@ -5,6 +5,9 @@ import type {
   DocenteTareaCalificacionResource,
   DocenteTareaCalificacionPayload,
   DocenteTareaCalificacionResponse,
+  DocenteTareaCalificacionEstado,
+  DocenteTareaCalificacionEstadoPayload,
+  DocenteTareaCalificacionEstadoResponse,
   DocenteTareaCalificacionesPublicacionResponse,
   DocenteTareaEntregasData,
   DocenteTareaEntregasFiltros,
@@ -235,6 +238,51 @@ export async function publishDocenteTareaCalificaciones(
     };
   } catch (error) {
     throw new Error(getCursoApiError(error, "No se pudieron publicar las calificaciones"));
+  }
+}
+
+export async function updateDocenteTareaCalificacionEstado(
+  actividadId: number,
+  alumnoId: number,
+  payload: DocenteTareaCalificacionEstadoPayload,
+): Promise<DocenteTareaCalificacionEstadoResponse> {
+  if (!Number.isSafeInteger(actividadId) || actividadId < 1) {
+    throw new Error("El identificador de la actividad no es válido.");
+  }
+  if (!Number.isSafeInteger(alumnoId) || alumnoId < 1) {
+    throw new Error("El identificador del alumno no es válido.");
+  }
+  const estados: DocenteTareaCalificacionEstado[] = ["borrador", "publicada"];
+  if (!estados.includes(payload.estado)) {
+    throw new Error("El estado de la calificación no es válido.");
+  }
+
+  try {
+    const response = await apiClient.patch<unknown>(
+      `/actividades/${encodeURIComponent(actividadId)}/calificaciones/${encodeURIComponent(alumnoId)}/estado`,
+      payload,
+      { headers: getCursoAuthHeaders() },
+    );
+    if (
+      !isRecord(response.data) ||
+      typeof response.data.message !== "string" ||
+      !("calificacion" in response.data)
+    ) {
+      throw new Error("La API devolvió la calificación con formato no válido.");
+    }
+
+    const calificacion = parseTareaCalificacion(response.data.calificacion);
+    if (!calificacion) {
+      throw new Error("La API devolvió la calificación con formato no válido.");
+    }
+    return {
+      message: response.data.message,
+      calificacion,
+    };
+  } catch (error) {
+    throw new Error(
+      getCursoApiError(error, "No se pudo actualizar el estado de la calificación"),
+    );
   }
 }
 

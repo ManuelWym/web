@@ -1,8 +1,11 @@
 import { useState, type SubmitEvent } from "react";
-import { RotateCcw, Search, UsersRound } from "lucide-react";
+import { Check, RotateCcw, Search, UsersRound } from "lucide-react";
 import { Link } from "react-router";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { usePublicarDocenteTareaCalificaciones } from "@/features/docente/hooks/useDocenteTareaCalificacion";
+import {
+  useDocenteTareaCalificacionEstado,
+  usePublicarDocenteTareaCalificaciones,
+} from "@/features/docente/hooks/useDocenteTareaCalificacion";
 import { useDocenteTareaEntregas } from "@/features/docente/hooks/useDocenteTareaEntregas";
 import type {
   DocenteTareaEntregaEstado,
@@ -59,6 +62,7 @@ export function DocenteTareaEntregasPanel({
   const [filtros, setFiltros] = useState<DocenteTareaEntregasFiltros>({});
   const query = useDocenteTareaEntregas(tareaId, filtros);
   const publicarMutation = usePublicarDocenteTareaCalificaciones(tareaId);
+  const estadoMutation = useDocenteTareaCalificacionEstado(tareaId);
   const data = query.data?.data;
 
   const aplicarFiltros = (event: SubmitEvent<HTMLFormElement>) => {
@@ -210,22 +214,51 @@ export function DocenteTareaEntregasPanel({
                         )}
                       </td>
                       <td>
-                        {alumno.entrega_id ? (
-                          <Link
-                            className={buttonVariants({
-                              variant: "default",
-                              size: "sm",
-                              className: "docente-entregas-calificar-link",
-                            })}
-                            to={`/docente/tareas/${tareaId}/entregas/${encodeURIComponent(alumno.entrega_id)}`}
-                          >
-                            Calificar
-                          </Link>
-                        ) : (
-                          <Button type="button" variant="outline" size="sm" disabled>
-                            Calificar
-                          </Button>
-                        )}
+                        <div className="docente-tarea-row-actions">
+                          {alumno.entrega_id ? (
+                            <Link
+                              className={buttonVariants({
+                                variant: "default",
+                                size: "sm",
+                                className: "docente-entregas-calificar-link",
+                              })}
+                              to={`/docente/tareas/${tareaId}/entregas/${encodeURIComponent(alumno.entrega_id)}`}
+                            >
+                              Calificar
+                            </Link>
+                          ) : (
+                            <Button type="button" variant="outline" size="sm" disabled>
+                              Calificar
+                            </Button>
+                          )}
+                          {alumno.calificacion && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={estadoMutation.isPending}
+                              onClick={() =>
+                                estadoMutation.mutate({
+                                  alumnoId: alumno.alumno_id,
+                                  estado:
+                                    alumno.calificacion?.estado === "borrador"
+                                      ? "publicada"
+                                      : "borrador",
+                                })
+                              }
+                            >
+                              {alumno.calificacion.estado === "borrador" ? (
+                                <>
+                                  <Check aria-hidden="true" /> Publicar calificación
+                                </>
+                              ) : (
+                                <>
+                                  <RotateCcw aria-hidden="true" /> Regresar a borrador
+                                </>
+                              )}
+                            </Button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

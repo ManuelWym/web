@@ -4,8 +4,12 @@ import { toast } from "sonner";
 import {
   publishDocenteTareaCalificaciones,
   saveDocenteTareaCalificacion,
+  updateDocenteTareaCalificacionEstado,
 } from "@/features/docente/services/DocenteTareaService";
-import type { DocenteTareaCalificacionPayload } from "@/features/docente/types/DocenteTareaEntregas";
+import type {
+  DocenteTareaCalificacionEstado,
+  DocenteTareaCalificacionPayload,
+} from "@/features/docente/types/DocenteTareaEntregas";
 import { getErrorMessage } from "@/features/shared/utils/CursoApiUtils";
 
 export function useDocenteTareaCalificacion(actividadId: number) {
@@ -48,6 +52,30 @@ export function usePublicarDocenteTareaCalificaciones(actividadId: number) {
     onError: (error) =>
       toast.error(
         getErrorMessage(error, "No se pudieron publicar las calificaciones."),
+      ),
+  });
+}
+
+export function useDocenteTareaCalificacionEstado(actividadId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      alumnoId,
+      estado,
+    }: {
+      alumnoId: number;
+      estado: DocenteTareaCalificacionEstado;
+    }) =>
+      updateDocenteTareaCalificacionEstado(actividadId, alumnoId, { estado }),
+    onSuccess: ({ message }) => {
+      toast.success(message);
+      return queryClient.invalidateQueries({
+        queryKey: ["docente-tarea-entregas", actividadId],
+      });
+    },
+    onError: (error) =>
+      toast.error(
+        getErrorMessage(error, "No se pudo actualizar el estado de la calificación."),
       ),
   });
 }
