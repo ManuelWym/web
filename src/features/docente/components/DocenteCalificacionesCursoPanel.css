@@ -1,0 +1,134 @@
+.docente-calificaciones {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(8 33 84 / 6%);
+}
+
+.docente-calificaciones-heading h2 {
+  margin-top: 0.3rem;
+  color: var(--uas-blue);
+  font-size: 1.15rem;
+}
+
+.docente-calificaciones-heading p {
+  margin-top: 0.35rem;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.docente-calificaciones section {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.docente-calificaciones section h3 {
+  color: var(--uas-blue);
+  font-size: 1rem;
+}
+
+.docente-calificaciones-filters {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 18rem) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.docente-calificaciones-filters label {
+  display: grid;
+  gap: 0.35rem;
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.docente-calificaciones-filters input,
+.docente-calificaciones-filters select {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--foreground);
+  font: inherit;
+}
+
+.docente-calificaciones-table-wrap {
+  overflow: auto;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.docente-calificaciones-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.docente-calificaciones-table th,
+.docente-calificaciones-table td {
+  min-width: 7rem;
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.82rem;
+  vertical-align: top;
+}
+
+.docente-calificaciones-table th {
+  color: #fff;
+  background: var(--uas-blue);
+  font-size: 0.75rem;
+}
+
+.docente-calificaciones-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.docente-calificaciones-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.docente-calificaciones-table td small {
+  display: block;
+  margin-top: 0.2rem;
+  color: #64748b;
+  text-transform: capitalize;
+}
+
+.docente-calificaciones-matrix th:first-child,
+.docente-calificaciones-matrix td:first-child {
+  min-width: 9rem;
+}
+
+.docente-calificaciones-matrix th:nth-child(2),
+.docente-calificaciones-matrix td:nth-child(2) {
+  min-width: 13rem;
+}
+
+.docente-calificacion-actividad {
+  display: inline-block;
+}
+
+.docente-calificacion-actividad.borrador {
+  color: #92400e;
+}
+
+.docente-calificacion-actividad.publicada {
+  color: #166534;
+}
+
+.docente-calificaciones-empty {
+  padding: 1.25rem !important;
+  color: #64748b;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .docente-calificaciones-filters {
+    grid-template-columns: 1fr;
+  }
+}
