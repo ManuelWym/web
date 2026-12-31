@@ -1,3 +1,4 @@
+import { AlumnoCalificacionCursoPanel } from "@/features/alumno/components/AlumnoCalificacionCursoPanel";
 import { CursoRubrosView } from "@/features/shared/components/CursoRubrosView";
 import { CursoStatusMessage } from "@/features/shared/components/CursoStatusMessage";
 import { useCursoRubros } from "@/features/shared/hooks/useCursoRubros";
@@ -21,5 +22,10 @@ export function AlumnoRubrosPanel({ cursoId }: AlumnoRubrosPanelProps) {
   }
   if (!query.data) return null;
 
-  return <CursoRubrosView data={query.data} />;
+  return (
+    <>
+      <CursoRubrosView data={query.data} />
+      <AlumnoCalificacionCursoPanel cursoId={cursoId} />
+    </>
+  );
 }

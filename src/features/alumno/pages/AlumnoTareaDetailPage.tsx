@@ -1,6 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, CalendarDays, Download, FileText, UserRound } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { AlumnoEntregaPanel } from "@/features/alumno/components/AlumnoEntregaPanel";
+import { getAlumnoCalificacionCurso } from "@/features/alumno/services/AlumnoCalificacionCursoService";
 import { CursoPageHeader } from "@/features/shared/components/CursoPageHeader";
 import { CursoPageLayout } from "@/features/shared/components/CursoPageLayout";
 import { CursoStatusMessage } from "@/features/shared/components/CursoStatusMessage";
@@ -27,6 +29,16 @@ export function AlumnoTareaDetailPage() {
   const tareaQuery = useCursoTareaDetalle(tareaId, "alumno");
   const tarea = tareaQuery.data ?? null;
   const cursoQuery = useCurso(tarea ? String(tarea.curso_id) : undefined);
+  const calificacionQuery = useQuery({
+    queryKey: ["alumno", "cursos", tarea?.curso_id ?? 0, "mi-calificacion"],
+    queryFn: () => {
+      if (!tarea) {
+        throw new Error("No se pudo identificar el curso de la tarea.");
+      }
+      return getAlumnoCalificacionCurso(tarea.curso_id);
+    },
+    enabled: tarea !== null,
+  });
   const tareasQuery = useCursoTareas(
     tarea?.curso_id ?? 0,
     "",
@@ -36,6 +48,9 @@ export function AlumnoTareaDetailPage() {
   const miEstado = tareasQuery.data?.find((item) => item.id === tareaId)?.mi_estado;
   const tareaConEstado = tarea ? { ...tarea, mi_estado: miEstado ?? tarea.mi_estado } : null;
   const curso = cursoQuery.query.data ?? null;
+  const calificacionActividad = calificacionQuery.data?.data.actividades.find(
+    (actividad) => actividad.id === tarea?.id,
+  );
   const returnTo = tarea
     ? `/alumno/cursos/${tarea.curso_id}?tab=tareas`
     : "/alumno";
@@ -109,25 +124,47 @@ export function AlumnoTareaDetailPage() {
               <AlumnoEntregaPanel tarea={tareaConEstado} />
             </div>
 
-            <aside className="alumno-tarea-detail-side" aria-label="Información de la tarea">
-              <dl>
-                <div>
-                  <dt><UserRound aria-hidden="true" /> Profesor</dt>
-                  <dd>{curso?.docente?.nombre ?? "No disponible"}</dd>
-                </div>
-                <div>
-                  <dt><CalendarDays aria-hidden="true" /> Fecha límite</dt>
-                  <dd>{formatDate(tareaConEstado.fecha_limite)}</dd>
-                </div>
-              </dl>
-              <p>
-                Puntaje máximo: <strong>{tareaConEstado.puntaje_maximo}</strong>
-              </p>
-              <p>
-                Entregas tardías:{" "}
-                <strong>{tareaConEstado.acepta_tardias ? "Sí" : "No"}</strong>
-              </p>
-            </aside>
+            <div className="alumno-tarea-detail-sidebar">
+              <section className="alumno-tarea-calificacion" aria-labelledby="task-grade-title">
+                <h2 id="task-grade-title">Calificación</h2>
+                {calificacionQuery.isPending ? (
+                  <p className="alumno-tarea-grade-pending">Cargando calificación…</p>
+                ) : calificacionQuery.error ? (
+                  <CursoStatusMessage tone="alert">
+                    {calificacionQuery.error instanceof Error
+                      ? calificacionQuery.error.message
+                      : "No se pudo cargar la calificación."}
+                  </CursoStatusMessage>
+                ) : calificacionActividad?.calificada &&
+                  calificacionActividad.puntaje !== null ? (
+                  <p className="alumno-tarea-grade-score">
+                    {calificacionActividad.puntaje} / {calificacionActividad.puntaje_maximo}
+                  </p>
+                ) : (
+                  <p className="alumno-tarea-grade-pending">Pendiente de calificar</p>
+                )}
+              </section>
+
+              <aside className="alumno-tarea-detail-side" aria-label="Información de la tarea">
+                <dl>
+                  <div>
+                    <dt><UserRound aria-hidden="true" /> Profesor</dt>
+                    <dd>{curso?.docente?.nombre ?? "No disponible"}</dd>
+                  </div>
+                  <div>
+                    <dt><CalendarDays aria-hidden="true" /> Fecha límite</dt>
+                    <dd>{formatDate(tareaConEstado.fecha_limite)}</dd>
+                  </div>
+                </dl>
+                <p>
+                  Puntaje máximo: <strong>{tareaConEstado.puntaje_maximo}</strong>
+                </p>
+                <p>
+                  Entregas tardías:{" "}
+                  <strong>{tareaConEstado.acepta_tardias ? "Sí" : "No"}</strong>
+                </p>
+              </aside>
+            </div>
           </div>
         </>
       ) : null}

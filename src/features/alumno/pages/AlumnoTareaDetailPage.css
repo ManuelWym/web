@@ -12,7 +12,8 @@
 }
 
 .alumno-tarea-detail-section,
-.alumno-tarea-detail-side {
+.alumno-tarea-detail-side,
+.alumno-tarea-calificacion {
   padding: 1.25rem;
   border: 1px solid var(--border);
   border-radius: 0.75rem;
@@ -56,6 +57,34 @@
 
 .alumno-tarea-detail-side {
   align-self: start;
+}
+
+.alumno-tarea-detail-sidebar {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.alumno-tarea-calificacion {
+  align-self: start;
+}
+
+.alumno-tarea-calificacion h2 {
+  margin-bottom: 0.65rem;
+  color: var(--uas-blue);
+  font-size: 1rem;
+}
+
+.alumno-tarea-grade-score {
+  color: var(--uas-blue);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.alumno-tarea-grade-pending {
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .alumno-tarea-detail-side dl {
