@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from "react";
 import { RotateCcw, Search, UsersRound } from "lucide-react";
 import { Link } from "react-router";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { usePublicarDocenteTareaCalificaciones } from "@/features/docente/hooks/useDocenteTareaCalificacion";
 import { useDocenteTareaEntregas } from "@/features/docente/hooks/useDocenteTareaEntregas";
 import type {
   DocenteTareaEntregaEstado,
@@ -57,6 +58,7 @@ export function DocenteTareaEntregasPanel({
   const [estado, setEstado] = useState<DocenteTareaEntregaEstado | "">("");
   const [filtros, setFiltros] = useState<DocenteTareaEntregasFiltros>({});
   const query = useDocenteTareaEntregas(tareaId, filtros);
+  const publicarMutation = usePublicarDocenteTareaCalificaciones(tareaId);
   const data = query.data?.data;
 
   const aplicarFiltros = (event: SubmitEvent<HTMLFormElement>) => {
@@ -82,6 +84,16 @@ export function DocenteTareaEntregasPanel({
             <UsersRound aria-hidden="true" /> Entregas de alumnos
           </h2>
         </div>
+        <Button
+          type="button"
+          className="docente-publicar-calificaciones-button"
+          disabled={publicarMutation.isPending}
+          onClick={() => publicarMutation.mutate()}
+        >
+          {publicarMutation.isPending
+            ? "Publicando..."
+            : "Publicar calificaciones"}
+        </Button>
       </div>
 
       <div className="docente-tarea-entregas-content">

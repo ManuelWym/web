@@ -23,6 +23,16 @@
   font-size: 1.1rem;
 }
 
+.docente-publicar-calificaciones-button {
+  background-color: var(--uas-blue);
+  color: #fff;
+}
+
+.docente-publicar-calificaciones-button:hover {
+  background-color: color-mix(in srgb, var(--uas-blue), white 12%);
+  color: #fff;
+}
+
 .docente-tarea-entregas-content {
   margin-top: 1.25rem;
 }

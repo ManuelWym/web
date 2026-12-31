@@ -27,6 +27,13 @@ export interface DocenteTareaCalificacionResponse {
   calificacion: DocenteTareaCalificacionResource;
 }
 
+export interface DocenteTareaCalificacionesPublicacionResponse {
+  message: string;
+  publicadas: number;
+  fuera_de_rango: number;
+  sin_calificar: number;
+}
+
 export interface DocenteTareaAlumnoEntregaResource {
   alumno_id: number;
   numero_cuenta: string;

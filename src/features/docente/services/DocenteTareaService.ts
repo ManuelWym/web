@@ -5,6 +5,7 @@ import type {
   DocenteTareaCalificacionResource,
   DocenteTareaCalificacionPayload,
   DocenteTareaCalificacionResponse,
+  DocenteTareaCalificacionesPublicacionResponse,
   DocenteTareaEntregasData,
   DocenteTareaEntregasFiltros,
   DocenteTareaEntregasResponse,
@@ -203,6 +204,37 @@ export async function saveDocenteTareaCalificacion(
     };
   } catch (error) {
     throw new Error(getCursoApiError(error, "No se pudo guardar la calificación"));
+  }
+}
+
+export async function publishDocenteTareaCalificaciones(
+  actividadId: number,
+): Promise<DocenteTareaCalificacionesPublicacionResponse> {
+  if (!Number.isSafeInteger(actividadId) || actividadId < 1) {
+    throw new Error("El identificador de la actividad no es válido.");
+  }
+
+  try {
+    const response = await apiClient.patch<unknown>(
+      `/actividades/${encodeURIComponent(actividadId)}/calificaciones/publicar`,
+      undefined,
+      { headers: getCursoAuthHeaders() },
+    );
+    if (
+      !isRecord(response.data) ||
+      typeof response.data.message !== "string"
+    ) {
+      throw new Error("La API devolvió el resumen de publicación con formato no válido.");
+    }
+
+    return {
+      message: response.data.message,
+      publicadas: nonNegativeInteger(response.data.publicadas, "calificaciones publicadas"),
+      fuera_de_rango: nonNegativeInteger(response.data.fuera_de_rango, "calificaciones fuera de rango"),
+      sin_calificar: nonNegativeInteger(response.data.sin_calificar, "alumnos sin calificar"),
+    };
+  } catch (error) {
+    throw new Error(getCursoApiError(error, "No se pudieron publicar las calificaciones"));
   }
 }
 
