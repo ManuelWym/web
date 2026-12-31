@@ -13,6 +13,9 @@ import { DashboardAlumno } from "@/features/alumno/pages/DashboardAlumno";
 import { CampusFeaturePage } from "@/features/shared/pages/CampusFeaturePage";
 import { DocenteCursoDetail } from "@/features/docente/pages/DocenteCursoDetail";
 import { DocenteDashboard } from "@/features/docente/pages/DocenteDashboard";
+import { DocenteTareaEntregasPage } from "@/features/docente/pages/DocenteTareaEntregasPage";
+import { DocenteEntregaDetailPage } from "@/features/docente/pages/DocenteEntregaDetailPage";
+import { DocenteTareaDetailPage } from "@/features/docente/pages/DocenteTareaDetailPage";
 import { DocenteTomarAsistenciaPage } from "@/features/docente/pages/DocenteTomarAsistenciaPage";
 import { ChangeNip } from "@/features/auth/pages/ChangeNip";
 import { Profile } from "@/features/auth/pages/Profile";
@@ -115,6 +118,9 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, element: <DocenteDashboard /> },
                   { path: "cursos/:cursoId", element: <DocenteCursoDetail /> },
+                  { path: "tareas/:tareaId/entregas/:entregaId", element: <DocenteEntregaDetailPage /> },
+                  { path: "tareas/:tareaId/entregas", element: <DocenteTareaEntregasPage /> },
+                  { path: "tareas/:tareaId", element: <DocenteTareaDetailPage /> },
                   { path: "cursos/:cursoId/asistencia/nueva", element: <DocenteTomarAsistenciaPage /> },
                   { path: "cursos/:cursoId/asistencia/:sesionId/editar", element: <DocenteTomarAsistenciaPage /> },
                 ],

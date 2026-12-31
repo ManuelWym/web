@@ -1,0 +1,212 @@
+.docente-tarea-entregas {
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(8 33 84 / 6%);
+}
+
+.docente-tarea-entregas-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.docente-tarea-entregas-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.3rem;
+  color: var(--uas-blue);
+  font-size: 1.1rem;
+}
+
+.docente-tarea-entregas-content {
+  margin-top: 1.25rem;
+}
+
+.docente-tarea-entregas-filters {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(10rem, 15rem) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.docente-tarea-entregas-filters label {
+  display: grid;
+  gap: 0.35rem;
+  color: #64748b;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.docente-tarea-entregas-filters input,
+.docente-tarea-entregas-filters select {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--foreground);
+  font: inherit;
+}
+
+.docente-tarea-entregas-filter-actions {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.docente-tarea-entregas-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.docente-tarea-entregas-summary > div {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+}
+
+.docente-tarea-entregas-summary span {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.docente-tarea-entregas-summary strong {
+  color: var(--uas-blue);
+  font-size: 1.2rem;
+}
+
+.docente-tarea-entregas-summary-note {
+  margin-top: 0.55rem;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.docente-tarea-entregas-table-wrap {
+  overflow-x: auto;
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.docente-tarea-entregas-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.docente-tarea-entregas-table th,
+.docente-tarea-entregas-table td {
+  padding: 0.8rem 0.875rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.83rem;
+  vertical-align: top;
+}
+
+.docente-tarea-entregas-table th {
+  color: #fff;
+  background: var(--uas-blue);
+  font-size: 0.75rem;
+}
+
+.docente-tarea-entregas-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.docente-tarea-entregas-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.docente-entrega-status,
+.docente-entrega-grade-status {
+  display: inline-flex;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.docente-entrega-status.entregada,
+.docente-entrega-status.calificada,
+.docente-entrega-grade-status.publicada {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.docente-entrega-status.tardia {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.docente-entrega-grade-status.borrador {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.docente-entregas-calificar-link {
+  background-color: var(--uas-blue);
+  color: #fff;
+}
+
+.docente-entregas-calificar-link:hover {
+  background-color: color-mix(in srgb, var(--uas-blue), white 12%);
+  color: #fff;
+}
+
+.docente-entrega-grade {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+
+.docente-entrega-grade strong {
+  color: var(--uas-blue);
+}
+
+.docente-entrega-grade small {
+  max-width: 24rem;
+  color: #64748b;
+  white-space: pre-wrap;
+}
+
+.docente-tarea-entregas-empty {
+  padding: 1.5rem !important;
+  color: #64748b;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .docente-tarea-entregas-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .docente-tarea-entregas-filter-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 620px) {
+  .docente-tarea-entregas-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .docente-tarea-entregas-heading button {
+    width: 100%;
+  }
+
+  .docente-tarea-entregas-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

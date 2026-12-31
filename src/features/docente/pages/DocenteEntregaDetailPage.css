@@ -1,0 +1,125 @@
+.docente-entrega-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  gap: 1.25rem;
+}
+
+.docente-entrega-detail-card {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(8 33 84 / 6%);
+}
+
+.docente-entrega-detail-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+  color: var(--uas-blue);
+  font-size: 1.05rem;
+}
+
+.docente-entrega-detail-text {
+  color: #475569;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.docente-entrega-detail-empty {
+  color: #64748b;
+}
+
+.docente-entrega-detail-card dl {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.docente-entrega-detail-card dl div {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.docente-entrega-detail-card dl div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.docente-entrega-detail-card dt {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.docente-entrega-detail-card dd {
+  margin-top: 0.35rem;
+  color: var(--uas-blue);
+  font-weight: 600;
+}
+
+.docente-entrega-files {
+  grid-column: 1 / -1;
+}
+
+.docente-entrega-files ul {
+  display: grid;
+  gap: 0.65rem;
+  list-style: none;
+}
+
+.docente-entrega-files li,
+.docente-entrega-files li > div {
+  display: flex;
+  align-items: center;
+}
+
+.docente-entrega-files li {
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.docente-entrega-files li > div {
+  min-width: 0;
+  gap: 0.65rem;
+  color: var(--uas-blue);
+}
+
+.docente-entrega-files li > div > span {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.docente-entrega-files li strong {
+  overflow-wrap: anywhere;
+}
+
+.docente-entrega-files li small {
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.docente-entrega-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 760px) {
+  .docente-entrega-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .docente-entrega-files li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

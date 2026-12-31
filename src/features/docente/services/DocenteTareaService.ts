@@ -1,5 +1,14 @@
 import axios from "axios";
 import type { Tarea, TareaEstado, TareaPayload } from "@/features/shared/types/Tarea";
+import type {
+  DocenteTareaAlumnoEntregaResource,
+  DocenteTareaCalificacionResource,
+  DocenteTareaEntregasData,
+  DocenteTareaEntregasFiltros,
+  DocenteTareaEntregasResponse,
+  DocenteTareaEntregaEstado,
+  DocenteTareaEntregasResumen,
+} from "@/features/docente/types/DocenteTareaEntregas";
 import { parseTarea } from "@/features/shared/services/TareaService";
 import { isRecord } from "@/features/shared/utils/CursoParsers";
 import {
@@ -16,11 +25,138 @@ export class TareaDeleteBlockedError extends Error {
   }
 }
 
+const ENTREGA_ESTADOS: DocenteTareaEntregaEstado[] = [
+  "sin_entrega",
+  "entregada",
+  "tardia",
+  "calificada",
+];
+
+function isDocenteTareaEntregaEstado(value: unknown): value is DocenteTareaEntregaEstado {
+  return ENTREGA_ESTADOS.some((estado) => estado === value);
+}
+
+function nonNegativeInteger(value: unknown, field: string): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+    throw new Error(`La API devolvió un ${field} no válido.`);
+  }
+  return value;
+}
+
+function parseTareaEntregasResumen(value: unknown): DocenteTareaEntregasResumen {
+  if (!isRecord(value)) {
+    throw new Error("La API devolvió el resumen de entregas con formato no válido.");
+  }
+  return {
+    total_alumnos: nonNegativeInteger(value.total_alumnos, "total de alumnos"),
+    entregaron: nonNegativeInteger(value.entregaron, "total de entregas"),
+    faltan: nonNegativeInteger(value.faltan, "total de tareas pendientes"),
+    por_calificar: nonNegativeInteger(value.por_calificar, "total por calificar"),
+  };
+}
+
+function parseTareaCalificacion(value: unknown): DocenteTareaCalificacionResource | null {
+  if (value === null) return null;
+  if (
+    !isRecord(value) ||
+    typeof value.puntaje !== "string" ||
+    (typeof value.comentarios !== "string" && value.comentarios !== null) ||
+    (value.estado !== "borrador" && value.estado !== "publicada") ||
+    (typeof value.publicada_en !== "string" && value.publicada_en !== null)
+  ) {
+    throw new Error("La API devolvió una calificación con formato no válido.");
+  }
+  return {
+    id: nonNegativeInteger(value.id, "ID de calificación"),
+    actividad_id: nonNegativeInteger(value.actividad_id, "ID de tarea de calificación"),
+    alumno_id: nonNegativeInteger(value.alumno_id, "ID de alumno de calificación"),
+    // Es null si el docente calificó al alumno sin que entregara.
+    entrega_id:
+      value.entrega_id === null
+        ? null
+        : nonNegativeInteger(value.entrega_id, "ID de entrega calificada"),
+    puntaje: value.puntaje,
+    comentarios: value.comentarios,
+    estado: value.estado,
+    publicada_en: value.publicada_en,
+  };
+}
+
+function parseTareaAlumnoEntrega(value: unknown): DocenteTareaAlumnoEntregaResource {
+  if (
+    !isRecord(value) ||
+    typeof value.numero_cuenta !== "string" ||
+    typeof value.nombre !== "string" ||
+    !isDocenteTareaEntregaEstado(value.estado) ||
+    (typeof value.entregada_en !== "string" && value.entregada_en !== null)
+  ) {
+    throw new Error("La API devolvió un alumno con formato no válido.");
+  }
+  return {
+    // Laravel envía los IDs como enteros, no como texto.
+    alumno_id: nonNegativeInteger(value.alumno_id, "ID de alumno"),
+    numero_cuenta: value.numero_cuenta,
+    nombre: value.nombre,
+    estado: value.estado,
+    entrega_id:
+      value.entrega_id === null
+        ? null
+        : nonNegativeInteger(value.entrega_id, "ID de entrega"),
+    entregada_en: value.entregada_en,
+    calificacion: parseTareaCalificacion(value.calificacion),
+  };
+}
+
+function parseTareaEntregasResponse(value: unknown): DocenteTareaEntregasData {
+  if (
+    !isRecord(value) ||
+    !isRecord(value.data) ||
+    !Array.isArray(value.data.alumnos)
+  ) {
+    throw new Error("La API devolvió la lista de entregas con formato no válido.");
+  }
+  return {
+    tarea_id: nonNegativeInteger(value.data.tarea_id, "ID de tarea"),
+    resumen: parseTareaEntregasResumen(value.data.resumen),
+    alumnos: value.data.alumnos.map(parseTareaAlumnoEntrega),
+  };
+}
+
 function parseTareaResponse(value: unknown): Tarea {
   if (!isRecord(value) || !("tarea" in value)) {
     throw new Error("La API devolvió la tarea con formato no válido.");
   }
   return parseTarea(value.tarea);
+}
+
+export async function listDocenteTareaEntregas(
+  tareaId: number,
+  filtros: DocenteTareaEntregasFiltros = {},
+): Promise<DocenteTareaEntregasResponse> {
+  if (!Number.isSafeInteger(tareaId) || tareaId < 1) {
+    throw new Error("El identificador de la tarea no es válido.");
+  }
+  if (filtros.buscar != null && filtros.buscar.length > 100) {
+    throw new Error("La búsqueda no puede exceder 100 caracteres.");
+  }
+
+  try {
+    const response = await apiClient.get<unknown>(
+      `/tareas/${encodeURIComponent(tareaId)}/entregas`,
+      {
+        headers: getCursoAuthHeaders(),
+        params: {
+          buscar: filtros.buscar ?? undefined,
+          estado: filtros.estado ?? undefined,
+        },
+      },
+    );
+    return {
+      data: parseTareaEntregasResponse(response.data),
+    };
+  } catch (error) {
+    throw new Error(getCursoApiError(error, "No se pudieron cargar las entregas de la tarea"));
+  }
 }
 
 export async function createCursoTarea(cursoId: number, payload: TareaPayload): Promise<Tarea> {

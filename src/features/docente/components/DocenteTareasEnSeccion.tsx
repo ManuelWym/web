@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ClipboardList, Eye, Link, Pencil, Plus, Rocket, RotateCcw, Trash2 } from "lucide-react";
+import { Link as RouterLink } from "react-router";
 import { Button } from "@/components/ui/button";
 import { DocenteTareaDeleteDialog } from "@/features/docente/components/DocenteTareaDeleteDialog";
 import { DocenteTareaDialog } from "@/features/docente/components/DocenteTareaDialog";
@@ -8,7 +9,6 @@ import {
   useDocenteTareas,
 } from "@/features/docente/hooks/useDocenteTareas";
 import { CursoStatusMessage } from "@/features/shared/components/CursoStatusMessage";
-import { CursoTareaDetailDialog } from "@/features/shared/components/CursoTareaDetailDialog";
 import { quitarTareaDeSecciones } from "@/features/shared/services/TareaSeccionStore";
 import type { Tarea } from "@/features/shared/types/Tarea";
 import "@/features/shared/components/CursoTareasEnSeccion.css";
@@ -26,7 +26,6 @@ interface DocenteTareasEnSeccionProps {
 type DialogState =
   | { kind: "edit"; tarea: Tarea }
   | { kind: "delete"; tarea: Tarea }
-  | { kind: "detail"; tareaId: number }
   | null;
 
 export function DocenteTareasEnSeccion({
@@ -67,7 +66,14 @@ export function DocenteTareasEnSeccion({
             </span>
             <div className="course-section-task-details">
               <div>
-                <strong>{tarea.titulo}</strong>
+                <strong>
+                  <RouterLink
+                    className="course-section-task-title"
+                    to={`/docente/tareas/${tarea.id}`}
+                  >
+                    {tarea.titulo}
+                  </RouterLink>
+                </strong>
                 <span className={`course-tareas-status ${tarea.estado}`}>
                   {tarea.estado === "publicada"
                     ? "Publicada"
@@ -78,16 +84,14 @@ export function DocenteTareasEnSeccion({
               </div>
             </div>
             <div className="course-tareas-row-actions">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
+                <RouterLink
                   aria-label={`Ver detalle de ${tarea.titulo}`}
                   title="Ver detalle"
-                  onClick={() => setDialog({ kind: "detail", tareaId: tarea.id })}
+                  className="course-section-task-link"
+                  to={`/docente/tareas/${tarea.id}`}
                 >
                   <Eye aria-hidden="true" />
-                </Button>
+                </RouterLink>
                 {tarea.estado === "publicada" ? (
                   <Button
                     type="button"
@@ -179,13 +183,6 @@ export function DocenteTareasEnSeccion({
           tarea={dialog.tarea}
           onClose={() => setDialog(null)}
           onDeleted={() => quitarTareaDeSecciones(cursoId, dialog.tarea.id)}
-        />
-      )}
-      {dialog?.kind === "detail" && (
-        <CursoTareaDetailDialog
-          tareaId={dialog.tareaId}
-          rol="docente"
-          onClose={() => setDialog(null)}
         />
       )}
     </>

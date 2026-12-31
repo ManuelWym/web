@@ -31,13 +31,23 @@ type SaveTareaVariables =
   | { tarea: null; payload: TareaPayload };
 
 export function useDocenteTareaSave(cursoId: number) {
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateTareas(cursoId);
   return useMutation({
     mutationFn: ({ tarea, payload }: SaveTareaVariables) =>
       tarea ? updateCursoTarea(tarea.id, payload) : createCursoTarea(cursoId, payload),
-    onSuccess: (_saved, { tarea }) => {
+    onSuccess: (saved, { tarea }) => {
       toast.success(tarea ? "Tarea actualizada." : "Tarea creada como borrador.");
       invalidate();
+      if (tarea) {
+        queryClient.setQueryData(
+          ["curso-tarea-detalle", "docente", saved.id],
+          saved,
+        );
+        void queryClient.invalidateQueries({
+          queryKey: ["curso-tarea-detalle", "alumno", saved.id],
+        });
+      }
     },
   });
 }

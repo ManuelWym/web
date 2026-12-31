@@ -1,0 +1,134 @@
+.docente-tarea-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.docente-tarea-detail-main {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.docente-tarea-detail-section,
+.docente-tarea-detail-side {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(8 33 84 / 6%);
+}
+
+.docente-tarea-detail-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+  color: var(--uas-blue);
+  font-size: 1.05rem;
+}
+
+.docente-tarea-detail-section p {
+  color: #475569;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.docente-tarea-detail-empty {
+  color: #64748b !important;
+}
+
+.docente-tarea-material-list {
+  display: grid;
+  gap: 0.55rem;
+  list-style: none;
+}
+
+.docente-tarea-material-list li,
+.docente-tarea-material-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--uas-blue);
+  font-size: 0.85rem;
+}
+
+.docente-tarea-detail-side {
+  align-self: start;
+}
+
+.docente-tarea-detail-side-column {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+}
+
+.docente-tarea-detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+.course-detail-page .docente-tarea-submissions-link {
+  background-color: var(--uas-blue);
+  color: #fff;
+}
+
+.course-detail-page .docente-tarea-submissions-link:hover {
+  background-color: color-mix(in srgb, var(--uas-blue), white 12%);
+  color: #fff;
+}
+
+.docente-tarea-detail-side dl {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.docente-tarea-detail-side dl div {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.docente-tarea-detail-side dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.docente-tarea-detail-side dd {
+  margin-top: 0.35rem;
+  color: var(--uas-blue);
+  font-weight: 700;
+}
+
+.docente-tarea-detail-side > p {
+  margin-top: 0.85rem;
+  color: #475569;
+  font-size: 0.82rem;
+}
+
+.docente-tarea-status {
+  display: inline-flex;
+  margin-top: 0.85rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: var(--uas-blue);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@media (max-width: 800px) {
+  .docente-tarea-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .docente-tarea-detail-actions {
+    flex-wrap: wrap;
+  }
+}
