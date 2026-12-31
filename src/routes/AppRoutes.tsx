@@ -9,6 +9,7 @@ import { AdminUsuarios } from "@/features/admin/pages/AdminUsuarios";
 import { AlumnoCursoDetail } from "@/features/alumno/pages/AlumnoCursoDetail";
 import { AlumnoTareaDetailPage } from "@/features/alumno/pages/AlumnoTareaDetailPage";
 import { AlumnoMaterialDetailPage } from "@/features/alumno/pages/AlumnoMaterialDetailPage";
+import { AlumnoPendientesPage } from "@/features/alumno/pages/AlumnoPendientesPage";
 import { DashboardAlumno } from "@/features/alumno/pages/DashboardAlumno";
 import { CampusFeaturePage } from "@/features/shared/pages/CampusFeaturePage";
 import { DocenteCursoDetail } from "@/features/docente/pages/DocenteCursoDetail";
@@ -99,6 +100,7 @@ export const router = createBrowserRouter([
                 element: <AlumnoLayout />,
                 children: [
                   { index: true, element: <DashboardAlumno /> },
+                  { path: "pendientes", element: <AlumnoPendientesPage /> },
                   { path: "cursos/:cursoId", element: <AlumnoCursoDetail /> },
                   { path: "tareas/:tareaId", element: <AlumnoTareaDetailPage /> },
                   {

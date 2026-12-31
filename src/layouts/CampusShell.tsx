@@ -5,6 +5,7 @@ import {
   Bell,
   BookOpen,
   ChevronRight,
+  ClipboardList,
   GraduationCap,
   House,
   LogOut,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
+import { useAlumnoPendientes } from "@/features/alumno/hooks/useAlumnoPendientes";
 import { loadAccountProfile } from "@/features/auth/services/AccountProfileService";
 import {
   getSavedCampusRole,
@@ -55,6 +57,11 @@ export function CampusShell({ children, onLogout }: CampusShellProps) {
       .toUpperCase() || "AU";
   const campusRole = getSavedCampusRole();
   const userRole = getCampusRoleLabel(campusRole);
+  // Solo el alumno tiene pendientes: para los demás roles la consulta no se hace.
+  const pendientesQuery = useAlumnoPendientes(campusRole === "alumno");
+  const totalPendientes =
+    (pendientesQuery.data?.proximas.length ?? 0) +
+    (pendientesQuery.data?.vencidas.length ?? 0);
 
   const confirmLogout = async () => {
     setLoggingOut(true);
@@ -150,15 +157,31 @@ export function CampusShell({ children, onLogout }: CampusShellProps) {
                 <span>Inicio</span>
                 <ChevronRight aria-hidden="true" />
               </Link>
-              <Link
-                to="/mensajes"
-                className="campus-menu-link"
-                onClick={() => setMenuOpen(false)}
-              >
-                <Mail aria-hidden="true" />
-                <span>Mensajes de plataforma</span>
-                <span className="campus-count-pill">2</span>
-              </Link>
+              {campusRole === "alumno" ? (
+                <Link
+                  to="/alumno/pendientes"
+                  className="campus-menu-link"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <ClipboardList aria-hidden="true" />
+                  <span>Ver mis pendientes</span>
+                  {totalPendientes > 0 ? (
+                    <span className="campus-count-pill">{totalPendientes}</span>
+                  ) : (
+                    <ChevronRight aria-hidden="true" />
+                  )}
+                </Link>
+              ) : (
+                <Link
+                  to="/mensajes"
+                  className="campus-menu-link"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <Mail aria-hidden="true" />
+                  <span>Mensajes de plataforma</span>
+                  <span className="campus-count-pill">2</span>
+                </Link>
+              )}
               <Link
                 to="/perfil"
                 className="campus-menu-link"

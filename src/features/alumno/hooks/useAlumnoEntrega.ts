@@ -6,6 +6,7 @@ import {
   getAlumnoEntrega,
   updateAlumnoEntrega,
 } from "@/features/alumno/services/AlumnoEntregaService";
+import { alumnoPendientesQueryKey } from "@/features/alumno/hooks/useAlumnoPendientes";
 import { getErrorMessage } from "@/features/shared/utils/CursoApiUtils";
 
 export function alumnoEntregaQueryKey(tareaId: number) {
@@ -37,6 +38,7 @@ export function useAlumnoEntregaSave(tareaId: number) {
       queryClient.setQueryData(alumnoEntregaQueryKey(tareaId), saved);
       void queryClient.invalidateQueries({ queryKey: alumnoEntregaQueryKey(tareaId) });
       void queryClient.invalidateQueries({ queryKey: ["curso-tareas", "alumno"] });
+      void queryClient.invalidateQueries({ queryKey: alumnoPendientesQueryKey });
     },
   });
 }
@@ -50,6 +52,7 @@ export function useAlumnoEntregaDelete(tareaId: number) {
       queryClient.setQueryData(alumnoEntregaQueryKey(tareaId), null);
       void queryClient.invalidateQueries({ queryKey: alumnoEntregaQueryKey(tareaId) });
       void queryClient.invalidateQueries({ queryKey: ["curso-tareas", "alumno"] });
+      void queryClient.invalidateQueries({ queryKey: alumnoPendientesQueryKey });
     },
     onError: (error) =>
       toast.error(getErrorMessage(error, "No se pudo retirar tu entrega.")),

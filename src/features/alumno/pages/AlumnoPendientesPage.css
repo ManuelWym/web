@@ -1,0 +1,167 @@
+.alumno-pendientes {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.alumno-pendientes-grupo {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(8 33 84 / 6%);
+}
+
+.alumno-pendientes-grupo h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  color: var(--uas-blue);
+  font-size: 1.05rem;
+}
+
+.alumno-pendientes-grupo h2 svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.alumno-pendientes-count {
+  min-width: 1.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(8 33 84 / 8%);
+  color: var(--uas-blue);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.alumno-pendientes-grupo ul {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+}
+
+.alumno-pendiente {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--uas-gold);
+  border-radius: 0.6rem;
+  color: inherit;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.alumno-pendiente:hover,
+.alumno-pendiente:focus-visible {
+  background: #f8fafc;
+  box-shadow: 0 4px 14px rgb(8 33 84 / 8%);
+}
+
+.alumno-pendiente.is-vencida {
+  border-left-color: #b91c1c;
+}
+
+.alumno-pendiente-info {
+  display: grid;
+  flex: 1;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.alumno-pendiente-curso {
+  color: var(--uas-mostaza);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.alumno-pendiente-titulo {
+  overflow: hidden;
+  color: var(--uas-blue);
+  font-size: 0.95rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alumno-pendiente-fecha {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.alumno-pendiente-fecha svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex-shrink: 0;
+}
+
+.alumno-pendiente.is-vencida .alumno-pendiente-fecha {
+  color: #b91c1c;
+}
+
+.alumno-pendiente-puntaje {
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.alumno-pendiente-chevron {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.alumno-pendientes-grupo.is-vencidas h2 {
+  color: #b91c1c;
+}
+
+.alumno-pendientes-nota {
+  margin: -0.4rem 0 0.85rem;
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.alumno-pendientes-vacio {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  padding: 2.5rem 1.25rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #475569;
+  text-align: center;
+}
+
+.alumno-pendientes-vacio svg {
+  width: 2rem;
+  height: 2rem;
+  color: var(--uas-gold);
+}
+
+@media (max-width: 600px) {
+  .alumno-pendiente {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .alumno-pendiente-titulo {
+    white-space: normal;
+  }
+
+  .alumno-pendiente-chevron {
+    display: none;
+  }
+}
